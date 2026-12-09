@@ -195,15 +195,17 @@ $('bDay').onclick=()=>toast('오늘도 한 판 어때요?');
    if(MEL[i]){tone(mtof(MEL[i]),next,SPB*1.6,'triangle',.07);tone(mtof(MEL[i]+12),next,SPB*.9,'sine',.025)}
    if(BAS[i])tone(mtof(BAS[i]),next,SPB*1.8,'triangle',.11);
    next+=SPB;step++}}
- function startBgm(){if(!on||timer)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+ function startBgm(){if(!on)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
    try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}catch(_){return}
-   next=ac.currentTime+.08;timer=setInterval(tick,30);tick()}
+   if(timer)return;next=ac.currentTime+.08;timer=setInterval(tick,30);tick()}
  function stopBgm(){clearInterval(timer);timer=null}
  const ON='<svg viewBox="0 0 24 24" fill="none" stroke="#5d9bd0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z" fill="#bfe3ff"/><path d="M15.4 9.2a3.9 3.9 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>',
    OFF='<svg viewBox="0 0 24 24" fill="none" stroke="#9fb3c6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z" fill="#e8eef4"/><path d="M15.8 9.7l4.6 4.6M20.4 9.7l-4.6 4.6"/></svg>';
  const btn=$('bSnd');function paint(){btn.innerHTML=on?ON:OFF;btn.setAttribute('aria-pressed',String(!on))}paint();
  btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem('arcade-sound',on?'on':'off')}catch(_){}paint();if(on)startBgm();else stopBgm()};
  const EV=['pointerdown','touchend','click'];const first=e=>{if(e.target.closest&&e.target.closest('#bSnd'))return;startBgm();if(ac&&ac.state!=='suspended')EV.forEach(n=>removeEventListener(n,first,true))};EV.forEach(n=>addEventListener(n,first,true));
+ /* 들어오자마자 재생 시도 (브라우저가 막으면 첫 터치에 재생) */
+ setTimeout(startBgm,60);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBgm();else if(ac&&on)startBgm()})}
 
 $('bShare').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'심심 아케이드',text:'심심할 땐 한 판!',url});return}}catch(_){return}try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(_){toast(url)}};

@@ -672,6 +672,8 @@ async function loadRank(){
 loadRank();setInterval(()=>{if(!$('vRank').hidden)loadRank()},15000);
 for(const b of $('tabbar').children)b.addEventListener('click',()=>{if(b.dataset.v==='rank')loadRank()});
 {const first=()=>{audioInit();if(!SND.timer)bgmStart();removeEventListener('pointerdown',first,true);removeEventListener('keydown',first,true)};addEventListener('pointerdown',first,true);addEventListener('keydown',first,true)}
+/* 들어오자마자 배경음: 브라우저가 허락하면 바로 재생, 막히면 첫 터치에 재생 */
+{try{audioInit();setTimeout(()=>{if(SND.ac&&SND.ac.state==='running'&&!SND.timer)bgmStart()},120)}catch(_){}}
 $('bSnd').onclick=e=>{e.stopPropagation();audioInit();setSound(!SND.on)};setSound(SND.on);
 
 // ---------- 공유 미리보기 이미지 ----------

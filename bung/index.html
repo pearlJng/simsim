@@ -659,7 +659,9 @@ async function loadRank(){
  catch(_){$('rNote').textContent='랭킹을 불러오지 못했어요. 잠시 후 다시 확인해 보세요.'}
 }
 loadRank();setInterval(()=>{if(!$('vRank').hidden)loadRank()},15000);
-{const EV=['pointerdown','touchend','click'];const first=()=>{unlock();if(ac&&ac.state==='suspended')return;if(!music&&!(S&&S.run))musicStart('home');EV.forEach(n=>removeEventListener(n,first,true))};EV.forEach(n=>addEventListener(n,first,true))}
+{const EV=['pointerdown','touchend','click'];const go=()=>{if(!music&&!(S&&S.run))musicStart('home');EV.forEach(n=>removeEventListener(n,first,true))};const first=()=>{unlock();if(!ac)return;if(ac.state==='running')go();else ac.resume().then(()=>{if(ac.state==='running')go()}).catch(()=>{})};EV.forEach(n=>addEventListener(n,first,true))}
+/* 들어오자마자 배경음: 브라우저가 허락하면 바로, 막히면 첫 터치에 */
+{unlock();setTimeout(()=>{if(ac&&ac.state==='running'&&!music&&!(S&&S.run))musicStart('home')},120)}
 }
 </script>
 </body>
