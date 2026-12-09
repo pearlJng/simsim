@@ -43,6 +43,8 @@ a{color:inherit;text-decoration:none}
 .hill{position:absolute;z-index:0;left:-20%;right:-20%;bottom:-120px;height:260px;border-radius:50%;background:#cdeca9;pointer-events:none}
 .hill.b{left:30%;right:-40%;bottom:-140px;background:#bfe594}
 .peek{position:absolute;z-index:0;right:26px;bottom:calc(18px + env(safe-area-inset-bottom));width:86px;pointer-events:none;filter:drop-shadow(0 6px 4px #2f5a1526)}
+.sndf{position:absolute;z-index:5;left:20px;bottom:calc(22px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:#fff;box-shadow:0 3px 0 #0000001a;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sndf svg{width:24px;height:24px}
 /* 상단 */
 .top{position:relative;z-index:2;padding:56px 20px 4px}
 .bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
@@ -112,6 +114,7 @@ a{color:inherit;text-decoration:none}
   <div class="status" aria-hidden="true"><span id="clock">9:41</span><span class="island"></span>
     <span class="sys"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
     <svg width="26" height="13" viewBox="0 0 26 13"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="16" height="8" rx="2" fill="currentColor"/><rect x="23.5" y="4" width="2" height="5" rx="1" fill="currentColor" opacity=".5"/></svg></span></div>
+  <button class="sndf" id="bSnd" aria-label="배경음 켜기/끄기" aria-pressed="false"></button>
   <div class="scroll" id="scroll">
     <div class="top">
       <div class="bar">
@@ -179,6 +182,30 @@ for(const g of GAMES){
  if(mobile&&!standalone&&Date.now()-seen>7*864e5){setTimeout(()=>{box.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('on')))},1400)}}
 $('day').textContent=new Date().getDate();{const tick=()=>{const d=new Date();$('clock').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,20000)}
 $('bDay').onclick=()=>toast('오늘도 한 판 어때요?');
+// ---------- 배경음 (직접 만든 짧은 곡, 첫 터치에 시작) ----------
+{let ac=null,master=null,timer=null,step=0,next=0,on=true;try{on=localStorage.getItem('arcade-sound')!=='off'}catch(_){}
+ const mtof=m=>440*Math.pow(2,(m-69)/12);
+ const MEL=[72,0,76,79,77,0,76,74,72,0,74,76,74,0,0,0,76,0,79,81,79,0,77,76,74,76,77,74,72,0,0,0,
+            79,0,81,79,77,0,76,0,74,0,76,77,79,0,0,0,81,0,79,77,76,0,74,0,72,74,76,74,72,0,0,0];
+ const BAS=[48,0,55,0,53,0,55,0,48,0,55,0,55,0,50,0,48,0,55,0,53,0,57,0,55,0,55,0,48,0,48,0,
+            52,0,55,0,53,0,57,0,50,0,53,0,55,0,59,0,53,0,57,0,48,0,52,0,55,0,55,0,48,0,48,0];
+ const SPB=0.16;
+ function tone(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.02)}
+ function tick(){while(next<ac.currentTime+.15){const i=step%MEL.length;
+   if(MEL[i]){tone(mtof(MEL[i]),next,SPB*1.6,'triangle',.07);tone(mtof(MEL[i]+12),next,SPB*.9,'sine',.025)}
+   if(BAS[i])tone(mtof(BAS[i]),next,SPB*1.8,'triangle',.11);
+   next+=SPB;step++}}
+ function startBgm(){if(!on||timer)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+   try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}catch(_){return}
+   next=ac.currentTime+.08;timer=setInterval(tick,30);tick()}
+ function stopBgm(){clearInterval(timer);timer=null}
+ const ON='<svg viewBox="0 0 24 24" fill="none" stroke="#5d9bd0" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z" fill="#bfe3ff"/><path d="M15.4 9.2a3.9 3.9 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>',
+   OFF='<svg viewBox="0 0 24 24" fill="none" stroke="#9fb3c6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z" fill="#e8eef4"/><path d="M15.8 9.7l4.6 4.6M20.4 9.7l-4.6 4.6"/></svg>';
+ const btn=$('bSnd');function paint(){btn.innerHTML=on?ON:OFF;btn.setAttribute('aria-pressed',String(!on))}paint();
+ btn.onclick=e=>{e.stopPropagation();on=!on;try{localStorage.setItem('arcade-sound',on?'on':'off')}catch(_){}paint();if(on)startBgm();else stopBgm()};
+ const EV=['pointerdown','touchend','click'];const first=e=>{if(e.target.closest&&e.target.closest('#bSnd'))return;startBgm();if(ac&&ac.state!=='suspended')EV.forEach(n=>removeEventListener(n,first,true))};EV.forEach(n=>addEventListener(n,first,true));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBgm();else if(ac&&on)startBgm()})}
+
 $('bShare').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share){await navigator.share({title:'심심 아케이드',text:'심심할 땐 한 판!',url});return}}catch(_){return}try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요')}catch(_){toast(url)}};
 
 // 공유 미리보기 이미지: 배포된 사이트에서 처음 한 번만 만들어 올림

@@ -383,8 +383,8 @@ FL.forEach((f,i)=>{fills[i]=new Image();fills[i].src=IMG['fill_'+f.id]});
 let ac=null,muted=false;try{muted=localStorage.getItem('bung-sound')==='0'}catch(e){}
 const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z" fill="#ffc83d"/><path d="M15.4 9.2a3.9 3.9 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>',ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9.5h3.4L12 5.6v12.8l-4.6-3.9H4z" fill="#e9dcc6"/><path d="M15.8 9.7l4.6 4.6M20.4 9.7l-4.6 4.6"/></svg>';
 function setSound(on){muted=!on;try{localStorage.setItem('bung-sound',on?'1':'0')}catch(e){}if(master)master.gain.value=on?1:0;$('bSnd').innerHTML=on?ICON_ON:ICON_OFF;$('bSnd').setAttribute('aria-pressed',String(!on))}
-$('bSnd').onclick=e=>{e.stopPropagation();unlock();bus();setSound(muted)};
-function unlock(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+$('bSnd').onclick=e=>{e.stopPropagation();unlock();bus();setSound(muted);if(muted)musicStop();else musicStart(S&&S.run?'play':'home')};
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 let master=null,noiseBuf=null;
 function bus(){if(!master){master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);
  noiseBuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return master}
@@ -407,20 +407,24 @@ const sfx={
  end:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>bell(f,.8,.09),i*140));setTimeout(()=>jingle(.08,0,.5),560)}};
 setSound(!muted);
 /* 배경음: 징글벨 (저작권 끝난 옛 캐럴) */
-const NOTE={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,C3:131,F3:175,G3:196,E3:165,A3:220,D3:147,B2:123,C2:65,F2:87,G2:98};
+const NOTE={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,C3:131,F3:175,G3:196,E3:165,A3:220,D3:147,B2:123,B3:247,C2:65,F2:87,G2:98};
+/* 게임 중: 징글벨 (1857년 곡, 저작권 끝남) */
 const L1=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4]];
 const L2=[['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5]];
-const MEL=[...L1,...L2,['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],...L1,...L2,['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
-const CH=['C','C','C','C','F','C','G','G','C','C','C','C','F','C','G','C'];
+/* 홈 화면: 덱 더 홀스 (옛 웨일스 캐럴, 저작권 끝남) */
+const D1=[['G5',1.5],['F5',.5],['E5',1],['D5',1],['C5',1],['D5',1],['E5',1],['C5',1],['D5',.5],['E5',.5],['F5',.5],['D5',.5],['E5',1.5],['D5',.5],['C5',1],['B4',1],['C5',4]];
+const TRK={
+ play:{bpm:152,jing:1,mel:[...L1,...L2,['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],...L1,...L2,['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]],ch:['C','C','C','C','F','C','G','G','C','C','C','C','F','C','G','C']},
+ home:{bpm:112,jing:0,mel:[...D1,...D1],ch:['C','C','G','C','C','C','G','C']}};
 const BASS={C:['C3','G3'],F:['F3','C4'],G:['G3','D4']};
-const BPM=152,BEAT=60/BPM;let music=null;
-function musicStart(){if(!ac||music)return;bus();music={t0:ac.currentTime+.1,i:0,next:ac.currentTime+.1,bar:0,mi:0,mt:ac.currentTime+.1};music.timer=setInterval(sched,60);sched()}
+let music=null;
+function musicStart(name='play'){if(!ac||muted)return;if(music&&music.name===name)return;musicStop();bus();const t=ac.currentTime+.1,T=TRK[name];music={name,T,beat:60/T.bpm,i:0,next:t,mi:0,mt:t};music.timer=setInterval(sched,60);sched()}
 function musicStop(){if(music){clearInterval(music.timer);music=null}}
-function sched(){if(!music)return;const until=ac.currentTime+.25;
- while(music.mt<until){const[n,d]=MEL[music.mi];bell(NOTE[n],Math.min(.6,d*BEAT*1.1),.055,music.mt);tone(NOTE[n],d*BEAT*.9,'triangle',.025,0,music.mt);music.mt+=d*BEAT;music.mi=(music.mi+1)%MEL.length}
- while(music.next<until){const b=music.i%4,bar=Math.floor(music.i/4)%16,ch=BASS[CH[bar]];
-  tone(NOTE[ch[b%2]],BEAT*.8,'triangle',.07,0,music.next);jingle(b%2?.022:.035,music.next,.07);jingle(.015,music.next+BEAT/2,.05);
-  music.i++;music.next+=BEAT}}
+function sched(){if(!music)return;const until=ac.currentTime+.25,{T,beat}=music,soft=music.name==='home';
+ while(music.mt<until){const[n,d]=T.mel[music.mi];bell(NOTE[n],Math.min(soft?1:.6,d*beat*1.1),soft?.045:.055,music.mt);tone(NOTE[n],d*beat*.9,'triangle',soft?.018:.025,0,music.mt);music.mt+=d*beat;music.mi=(music.mi+1)%T.mel.length}
+ while(music.next<until){const b=music.i%4,bar=Math.floor(music.i/4)%T.ch.length,ch=BASS[T.ch[bar]];
+  tone(NOTE[ch[b%2]],beat*.8,'triangle',soft?.045:.07,0,music.next);if(T.jing){jingle(b%2?.022:.035,music.next,.07);jingle(.015,music.next+beat/2,.05)}else if(b===0)jingle(.012,music.next,.2);
+  music.i++;music.next+=beat}}
 addEventListener('pointerdown',unlock,{once:true});
 
 /* ---------- 화면 만들기 ---------- */
@@ -558,8 +562,8 @@ function showTab(v){for(const b of $('tabbar').children)b.setAttribute('aria-sel
 for(const b of $('tabbar').children)b.onclick=()=>showTab(b.dataset.v);
 {const tick=()=>{const d=new Date();$('clock').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,20000)}
 function start(){unlock();gs.classList.remove('idle');$('ovStart').hidden=true;$('ovOver').hidden=true;showTab('play');$('tabbar').classList.add('off');$('bSnd').hidden=false;$('bSnd').classList.add('low');$('hud').classList.remove('off');
- musicStart();newDay();$('custs').innerHTML='';sel=0;drawTools();draw();last=0;acc=0;requestAnimationFrame(loop)}
-function goHome(){musicStop();gs.classList.add('idle');S=null;$('custs').innerHTML='';ctxs.forEach(x=>x.clearRect(0,0,164,116));hand.innerHTML='';$('ovOver').hidden=true;$('ovStart').hidden=false;$('tabbar').classList.remove('off');$('hud').classList.add('off');$('bSnd').hidden=false;$('bSnd').classList.remove('low');showMine()}
+ musicStart('play');newDay();$('custs').innerHTML='';sel=0;drawTools();draw();last=0;acc=0;requestAnimationFrame(loop)}
+function goHome(){musicStart('home');gs.classList.add('idle');S=null;$('custs').innerHTML='';ctxs.forEach(x=>x.clearRect(0,0,164,116));hand.innerHTML='';$('ovOver').hidden=true;$('ovStart').hidden=false;$('tabbar').classList.remove('off');$('hud').classList.add('off');$('bSnd').hidden=false;$('bSnd').classList.remove('low');showMine()}
 function end(){
  S.run=false;draw();musicStop();sfx.end();hand.innerHTML='';
  $('hud').classList.add('off');$('bSnd').hidden=true;$('tabbar').classList.remove('off');
@@ -655,6 +659,7 @@ async function loadRank(){
  catch(_){$('rNote').textContent='랭킹을 불러오지 못했어요. 잠시 후 다시 확인해 보세요.'}
 }
 loadRank();setInterval(()=>{if(!$('vRank').hidden)loadRank()},15000);
+{const EV=['pointerdown','touchend','click'];const first=()=>{unlock();if(ac&&ac.state==='suspended')return;if(!music&&!(S&&S.run))musicStart('home');EV.forEach(n=>removeEventListener(n,first,true))};EV.forEach(n=>addEventListener(n,first,true))}
 }
 </script>
 </body>
