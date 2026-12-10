@@ -222,6 +222,16 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .tc.cool .pile img{filter:saturate(.35) brightness(1.08) hue-rotate(-10deg)}
 .tc.cool{background:#eef5fb}
 .exitb{left:14px!important;right:auto!important;transform:none!important;margin-left:0!important}.exitb[hidden]{display:none!important}.quitpop{width:min(300px,100%);text-align:center}.quitpop h2{font-size:28px!important;margin:0 0 6px}.quitpop p{margin:0 0 16px;color:#8a6a50;font-size:16px}
+/* 홈·배경 다듬기 */
+.board{background:var(--wood)}
+.board::before{content:"";position:absolute;inset:-40px;background:linear-gradient(#0000 0,#0000 45%,var(--wood) 72%),var(--bgi) center top/100% auto no-repeat;filter:blur(16px) brightness(.9)}
+.home{background:linear-gradient(180deg,#1c2046cc 0%,#22264ab8 34%,#4a2f3ad0 60%,#8a4a2ef0 80%,var(--wood) 96%)!important;align-content:center!important;padding:calc(110px + env(safe-area-inset-top)) 28px calc(86px + env(safe-area-inset-bottom))!important}
+.home>div{padding-top:0!important}
+#gs.idle .trash,#gs.idle #ghost{visibility:hidden}
+.exitb{width:38px!important;height:38px!important;top:calc(14px + env(safe-area-inset-top))!important}
+.exitb svg{width:19px;height:19px}
+@media(max-height:760px){.home{padding-top:calc(84px + env(safe-area-inset-top))!important;padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}.home .hero{height:170px;margin:8px auto 8px}.home .logo{font-size:clamp(40px,12vw,50px)}}
+@media(max-height:640px){.home .hero{height:130px}}
 </style>
 <style>
 /* 붕어빵 테마 덮어쓰기 */
