@@ -191,6 +191,18 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .kicker{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:0;background:none;box-shadow:none;font:22px Jua,sans-serif;color:#8a3b4d;-webkit-text-stroke:5px #fff;paint-order:stroke fill}.kicker b{font-weight:400;color:#ff5a7a}.kicker .sly{width:32px;height:32px;flex:none;transform:rotate(-6deg)}
 #ovOver .pop{position:relative}.qagain{position:absolute;top:-12px;right:-6px;z-index:2;display:flex;align-items:center;gap:5px;height:44px;padding:0 16px 0 12px;border:0;border-radius:22px;background:#ffc83d;color:#5a3410;font:20px Jua,sans-serif;box-shadow:0 4px 0 #e09b12;cursor:pointer;animation:qin .35s cubic-bezier(.3,1.6,.5,1) both}.qagain:active{transform:translateY(3px);box-shadow:0 1px 0 #e09b12}@keyframes qin{from{transform:scale(.4);opacity:0}}
 *{touch-action:manipulation}html,body{-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
+.combo{position:absolute;z-index:5;left:50%;top:424px;transform:translateX(-50%);display:none;font-family:Jua,sans-serif;font-size:22px;color:#fff;background:#ff8a3d;border-radius:999px;padding:3px 16px;box-shadow:0 3px 0 #d0601d;white-space:nowrap;pointer-events:none}
+.combo.on{display:block}
+.combo.fever{background:linear-gradient(90deg,#ff3d6e,#ffb03a,#ff3d6e);background-size:200% 100%;animation:fev 1s linear infinite;box-shadow:0 3px 0 #c0263f,0 0 18px #ffb03a}
+.combo b{font-weight:400;color:#fff7b0}
+@keyframes fev{to{background-position:200% 0}}
+.banner{position:absolute;z-index:31;left:50%;top:300px;transform:translate(-50%,0);width:max-content;white-space:nowrap;font-family:Jua,sans-serif;font-size:21px;color:#fff;border-radius:16px;padding:9px 16px;text-align:center;box-shadow:0 4px 0 #0003;opacity:0;pointer-events:none}
+.banner.show{animation:bnr 2.6s ease forwards}
+@keyframes bnr{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}10%{opacity:1;transform:translate(-50%,0) scale(1.05)}16%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+.evtag{display:block;margin:-1px 0 3px;font-family:Jua,sans-serif;font-size:14px;line-height:1.5;color:#fff;border-radius:9px;white-space:nowrap;animation:evb .5s ease-in-out infinite alternate}
+@keyframes evb{to{filter:brightness(1.15)}}
+.cust.ev .bub{box-shadow:0 0 0 3px #ffd34d,0 3px 0 #0003}
+.cust.ev .bub .its{grid-template-columns:repeat(3,1fr)}.cust.ev .bub .it{font-size:15px}.cust.ev .bub .it img{width:28px;height:24px}
 </style>
 <style>
 /* 붕어빵 테마 덮어쓰기 */
@@ -308,7 +320,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
       <div class="tools" id="tools"></div>
       <div id="fx"><div id="hand"></div></div>
     </div>
-    <div class="hud off" id="hud"><div class="pill" id="pT"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff"/><path d="M12 9v4.2l2.6 1.6M9.5 3.5h5"/></svg></i><span id="hT">90초</span></div><div class="pill"><i class="r"><svg viewBox="0 0 24 24" fill="none" stroke="#7a3a14" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#fff"/><path d="M9 9.5l1.5 5 1.5-4 1.5 4 1.5-5M8.5 12h7" stroke-linecap="round"/></svg></i><span id="hM">0원</span></div></div>
+    <div class="combo" id="combo"></div><div class="banner" id="banner"></div><div class="hud off" id="hud"><div class="pill" id="pT"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff"/><path d="M12 9v4.2l2.6 1.6M9.5 3.5h5"/></svg></i><span id="hT">90초</span></div><div class="pill"><i class="r"><svg viewBox="0 0 24 24" fill="none" stroke="#7a3a14" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#fff"/><path d="M9 9.5l1.5 5 1.5-4 1.5 4 1.5-5M8.5 12h7" stroke-linecap="round"/></svg></i><span id="hM">0원</span></div></div>
     <button class="snd" id="bSnd" aria-label="소리 켜기/끄기" aria-pressed="false"></button>
     <div class="ov home" id="ovStart"><a class="back" id="bBack" href="../" aria-label="심심 아케이드로 나가기"><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>아케이드</a><div>
       <div class="kicker"><span>용돈 바닥났다! <b>장사 시작~!</b></span></div>
@@ -333,7 +345,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
       <h2 class="ready">이렇게 하면 돼요!</h2>
       <div class="demo" id="demo" aria-label="반죽 붓기, 속 넣기, 뒤집기, 손님이 가져가기 순서"></div>
       <div id="demoCap">반죽을 붓고</div>
-      <p class="howto"><b>붕어빵 위에 ‘지금!’이 뜨면 눌러서 뒤집고 꺼내요!</b><br>주문한 붕어빵이 다 모이면 손님이 알아서 가져가요</p>
+      <p class="howto"><b>붕어빵 위에 ‘지금!’이 뜨면 눌러서 뒤집고 꺼내요!</b><br>주문한 붕어빵이 다 모이면 손님이 알아서 가져가요<br>연속으로 ‘완벽!’이면 콤보 🔥</p>
       <div class="nickbox">
       <label class="nlabel" for="nick">내 닉네임</label>
       <div class="nickin">
@@ -367,9 +379,15 @@ const FL=[
  {id:'pat',name:'팥',price:700},
  {id:'cream',name:'슈크림',price:700},
  {id:'pizza',name:'피자',price:1200}];
-const PEOPLE=['student','grandma','unigirl','kid','office','santa','reindeer','rider','grandpa','earmuff','gym','foggy','ajumma'];
+const PEOPLE=['student','grandma','kid','office','reindeer','grandpa','earmuff','gym','foggy','ajumma'];
+/* 이벤트 손님 */
+const EVT={
+ vip:{who:'santa',tag:'단체 주문',col:'#e8382d',msg:'🎅 산타 단체 주문! 1.5배',mul:1.5},
+ rush:{who:'rider',tag:'급해요!',col:'#3b7fe0',msg:'🛵 급한 배달! 빨리 주면 2배',mul:2},
+ star:{who:'unigirl',tag:'인플루언서',col:'#ff5aa0',msg:'📸 인플루언서 등장!',mul:1}};
 const CAV=[[93.0, 90.8], [188.3, 90.8], [285.5, 90.8], [93.0, 160.5], [188.3, 160.5], [285.5, 160.5]];                      // 틀 구멍 6개의 가운데 좌표
-const DAY=90, T=5.5;                    // 하루 90초, 한 면이 금빛이 되는 데 5.5초
+const DAY=90;                           // 하루 90초
+const bakeT=()=>5.5-1.6*Math.min(1,S.t/DAY); // 한 면이 금빛이 되는 시간: 5.5초 → 마감 무렵 3.9초
 const OK=[0.7,1.45], PERF=[0.85,1.2];   // 팔 수 있는 범위, 완벽한 범위
 const SPOTS=[2,132,262];
 
@@ -470,15 +488,28 @@ $('mold').onpointermove=e=>{if(!drag||!S||!S.run)return;const[x,y]=gsPt(e),s=S.s
  ghost.style.left=x+'px';ghost.style.top=y+'px';trash.classList.toggle('hot',overTrash(x,y))};
 function dragEnd(e,cancel){if(!drag)return;const d=drag;drag=null;ghost.style.display='none';trash.classList.remove('hot');if(!S||!S.run)return;
  if(!d.on){if(!cancel)tapSlot(d.i);return}
- const[x,y]=gsPt(e);if(!cancel&&overTrash(x,y)&&S.slots[d.i].st==='cook'){S.slots[d.i]={st:'empty'};S.trashed++;sfx.trash();pop('버렸다!',330,320,'#cfe3ff')}}
+ const[x,y]=gsPt(e);if(!cancel&&overTrash(x,y)&&S.slots[d.i].st==='cook'){S.slots[d.i]={st:'empty'};S.trashed++;sfx.trash();pop('버렸다!',330,320,'#cfe3ff');breakCombo()}}
 $('mold').onpointerup=e=>dragEnd(e,false);$('mold').onpointercancel=e=>dragEnd(e,true);
 $('custs').onpointerdown=e=>{const c=e.target.closest('.cust');if(c&&S&&S.run)serve(+c.dataset.i)};
 function pop(txt,x,y,col='#fff'){const p=document.createElement('div');p.className='fpop';p.textContent=txt;p.style.left=x+'px';p.style.top=y+'px';p.style.color=col;gs.appendChild(p);setTimeout(()=>p.remove(),1000)}
 function slotXY(i){return[6+CAV[i][0],428+CAV[i][1]-20]}
 
 /* ---------- 굽기 ---------- */
-function newDay(){S={t:0,money:0,tray:[0,0,0],slots:Array.from({length:6},()=>({st:'empty'})),custs:[null,null,null],next:1.5,
- sold:0,perfect:0,ruined:0,trashed:0,missed:0,served:0,run:true}}
+function newDay(){const seed=Math.floor(Math.random()*3);S={evSeed:seed,t:0,money:0,tray:[0,0,0],slots:Array.from({length:6},()=>({st:'empty'})),custs:[null,null,null],next:1.5,
+ sold:0,perfect:0,ruined:0,trashed:0,missed:0,served:0,run:true,combo:0,maxCombo:0,fever:0,buzz:0,rushShown:0,
+ evQ:[22,46,68].map((t,i,a)=>({t:t+Math.random()*4,type:['vip','rush','star'].sort(()=>Math.random()-.5)[i]}))};S.evQ.forEach((e,i)=>{e.type=['vip','rush','star'][(i+S.evSeed)%3]});comboUI()}
+/* ---------- 콤보 · 피버 ---------- */
+function addCombo(x,y){S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);
+ if(S.combo>=2){const bonus=20*Math.min(S.combo,10);S.money+=bonus;
+  setTimeout(()=>pop(`${S.combo} 콤보! +${bonus}원`,x,y-30,'#ffb03a'),150);
+  const f=660*Math.pow(2,Math.min(S.combo,12)/12);setTimeout(()=>{bell(f,.3,.09);bell(f*1.5,.3,.05)},120)}
+ if(S.combo%8===0&&!(S.fever>0)){S.fever=8;banner('🔥 피버 타임! 판매가 1.5배','#ff6a3d');[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>bell(f,.4,.08),i*60));jingle(.1,0,.4)}
+ comboUI()}
+function breakCombo(){if(S.combo>=3){pop('콤보 끊김…',195,240,'#cfe3ff')}S.combo=0;comboUI()}
+function comboUI(){const e=$('combo');if(!e)return;if(!S||S.combo<2&&!(S.fever>0)){e.className='combo';return}
+ e.className='combo on'+(S.fever>0?' fever':'');e.innerHTML=(S.fever>0?'<b>FEVER</b> ':'')+(S.combo>=2?`🔥 ${S.combo} 콤보`:'');
+ e.animate([{transform:'translateX(-50%) scale(1.25)'},{transform:'translateX(-50%) scale(1)'}],{duration:220})}
+function banner(t,col){const b=$('banner');b.textContent=t;b.style.background=col;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 function flipAnim(i){const e=slotEls[i];e.classList.remove('flipping');void e.offsetWidth;e.classList.add('flipping')}
 function tapSlot(i){
  const s=S.slots[i],[x,y]=slotXY(i);
@@ -486,19 +517,22 @@ function tapSlot(i){
  if(s.side===1&&s.f===null){if(sel===0){sfx.no();pop('속을 골라요!',x,y,'#ffe0a0');return}s.f=sel-1;s.fillAt=S.t;useHand(i,false);setTimeout(sfx.fill,330);return}
  if(s.side===1){s.side=2;sfx.flip();flipAnim(i);return}
  const [a,b]=s.d;
- if(a<OK[0]||b<OK[0]){S.ruined++;sfx.bad();pop('덜 익었어요!',x,y,'#ffe0a0')}
- else if(a>OK[1]||b>OK[1]){S.ruined++;sfx.bad();pop('앗 탔다!',x,y,'#ff9b8a')}
- else{S.tray[s.f]++;const perf=a>=PERF[0]&&a<=PERF[1]&&b>=PERF[0]&&b<=PERF[1];if(perf){S.perfect++;pop('완벽!',x,y,'#ffe14d');sfx.perfect()}else{pop('좋아요',x,y);sfx.out()}}
+ if(a<OK[0]||b<OK[0]){S.ruined++;sfx.bad();pop('덜 익었어요!',x,y,'#ffe0a0');breakCombo()}
+ else if(a>OK[1]||b>OK[1]){S.ruined++;sfx.bad();pop('앗 탔다!',x,y,'#ff9b8a');breakCombo()}
+ else{S.tray[s.f]++;const perf=a>=PERF[0]&&a<=PERF[1]&&b>=PERF[0]&&b<=PERF[1];if(perf){S.perfect++;pop('완벽!',x,y,'#ffe14d');sfx.perfect();addCombo(x,y)}else{pop('좋아요',x,y);sfx.out();breakCombo()}}
  S.slots[i]={st:'empty'};
 }
 
 /* ---------- 손님 ---------- */
-function spawn(k){
- const p=S.t/DAY, n=1+Math.floor(Math.random()*(p<.3?2:p<.7?3:4));
- const order=[0,0,0];for(let j=0;j<n;j++){const r=Math.random();order[r<.4?0:r<.75?1:2]++}
- const pat=Math.max(18,28-p*8)+n*2.5;
+function spawn(k,ev){
+ const p=S.t/DAY;let n=1+Math.floor(Math.random()*(p<.25?2:p<.5?3:p<.75?4:5));
+ if(ev==='vip')n=6+Math.floor(Math.random()*3);if(ev==='rush')n=2;if(ev==='star')n=3;
+ const order=[0,0,0];if(ev==='vip')order[0]=order[1]=order[2]=1;
+ for(let j=order.reduce((a,b)=>a+b,0);j<n;j++){const r=Math.random();order[r<.42-p*.12?0:r<.8-p*.1?1:2]++}
+ let pat=Math.max(11,22-p*10)+n*2;if(ev==='vip')pat=36;if(ev==='rush')pat=11;if(ev==='star')pat=18;
  const used=S.custs.filter(Boolean).map(c=>c.who);const pool=PEOPLE.filter(w=>!used.includes(w));
- S.custs[k]={who:pool[Math.floor(Math.random()*pool.length)],order,pat,left:pat,mood:'hello',bye:0,fresh:1,age:0};sfx.hello();
+ S.custs[k]={who:ev?EVT[ev].who:pool[Math.floor(Math.random()*pool.length)],ev,order,pat,left:pat,mood:'hello',bye:0,fresh:1,age:0};sfx.hello();
+ if(ev){banner(EVT[ev].msg,EVT[ev].col);setTimeout(()=>bell(1319,.4,.08),200)}
  renderCust(k);
 }
 function renderCust(k){
@@ -514,13 +548,15 @@ function renderCust(k){
  const mark=(c.mood==='hurry'&&face!=='hurry')?'<svg class="mk sweat" viewBox="0 0 30 40"><path d="M15 3 C15 3 4 20 4 27 a11 11 0 0 0 22 0 C26 20 15 3 15 3Z" fill="#8fd3ff" stroke="#3b7fb3" stroke-width="2.5"/><path d="M10 26 a5 5 0 0 0 4 6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>':
   (c.mood==='angry'&&face!=='angry')?'<svg class="mk anger" viewBox="0 0 40 40"><g stroke="#e8382d" stroke-width="5" stroke-linecap="round" fill="none"><path d="M6 15 C14 15 15 14 15 6"/><path d="M25 6 C25 14 26 15 34 15"/><path d="M34 25 C26 25 25 26 25 34"/><path d="M15 34 C15 26 14 25 6 25"/></g></svg>':'';
  el.classList.toggle('fume',c.mood==='angry');
- el.innerHTML=`<div class="bub">${body}</div><img src="${IMG['cu_'+c.who+'_'+face]}" alt="">${mark}`;
+ el.classList.toggle('ev',!!c.ev);el.innerHTML=`<div class="bub">${c.ev&&!c.bye?`<div class="evtag" style="background:${EVT[c.ev].col}">${EVT[c.ev].tag}</div>`:''}${body}</div><img src="${IMG['cu_'+c.who+'_'+face]}" alt="">${mark}`;
 }
 function serve(k){
  const c=S.custs[k];if(!c||c.bye)return;
  if(c.order.some((n,i)=>S.tray[i]<n)){sfx.no();const el=$('c'+k);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');return}
  let sum=0;c.order.forEach((n,i)=>{S.tray[i]-=n;sum+=n*FL[i].price});
- const tip=Math.round(sum*.3*(c.left/c.pat)/100)*100;
+ if(c.ev)sum*=EVT[c.ev].mul;if(S.fever>0)sum*=1.5;sum=Math.round(sum/100)*100;
+ const tip=Math.round(sum*(S.buzz>0?.5:.3)*(c.left/c.pat)/100)*100;
+ if(c.ev==='star'){S.buzz=14;S.next=Math.min(S.next,.8);setTimeout(()=>banner('📣 소문났다! 손님 몰려옴','#ff5aa0'),700)}
  S.money+=sum+tip;S.sold+=c.order.reduce((a,b)=>a+b,0);S.served++;
  c.mood=c.left/c.pat>.7?'love':'happy';c.bye=1.2;sfx.coin();
  pop(`+${(sum+tip).toLocaleString()}원`,SPOTS[k]+63,96,'#ffe14d');if(tip)setTimeout(()=>pop(`팁 ${tip.toLocaleString()}원`,SPOTS[k]+63,124,'#bff5bf'),180);
@@ -531,13 +567,17 @@ function serve(k){
 let last=0,acc=0;const DT=1/60;
 function step(dt){
  S.t+=dt;
- S.slots.forEach(s=>{if(s.st==='cook')s.d[s.side-1]+=dt/T});
+ const bt=bakeT();S.slots.forEach(s=>{if(s.st==='cook')s.d[s.side-1]+=dt/bt});
  S.next-=dt;
  const free=S.custs.findIndex(c=>!c);
- if(S.next<=0&&free>=0&&S.t<DAY-4){spawn(free);const p=S.t/DAY;S.next=Math.max(3,7-p*3.5)+Math.random()*2.5}
+ if(S.fever>0){S.fever-=dt;if(S.fever<=0){S.fever=0;comboUI()}}
+ if(S.buzz>0)S.buzz-=dt;
+ if(!S.rushShown&&S.t>=DAY-20){S.rushShown=1;banner('⏰ 마감 러시!','#7a4cd6')}
+ if(S.evQ.length&&S.t>=S.evQ[0].t&&free>=0&&S.t<DAY-8){spawn(free,S.evQ.shift().type);S.next=Math.max(S.next,1.5)}
+ else if(S.next<=0&&free>=0&&S.t<DAY-4){spawn(free);const p=S.t/DAY;S.next=(Math.max(1.8,6-p*4)+Math.random()*2)*(S.buzz>0?.45:1)}
  S.custs.forEach((c,k)=>{if(!c)return;
   if(c.bye){c.bye-=dt;if(c.bye<=0){S.custs[k]=null;renderCust(k)}return}
-  c.left-=dt;c.age=(c.age||0)+dt;if(c.left<=0){c.left=0;c.mood='mad';c.bye=1.2;S.missed++;sfx.no();renderCust(k);return}
+  c.left-=dt;c.age=(c.age||0)+dt;if(c.left<=0){c.left=0;c.mood='mad';c.bye=1.2;S.missed++;sfx.no();breakCombo();if(c.ev)pop(c.ev==='vip'?'단체 주문 놓침!':c.ev==='rush'?'배달 놓침!':'인플루언서 실망…',SPOTS[k]+63,110,'#ffb3b3');renderCust(k);return}
   const r=c.left/c.pat,m=c.age<1.1?'hello':r>.55?'wait':r>.28?'hurry':'angry';if(m!==c.mood){c.mood=m;renderCust(k)}});
  // 주문한 붕어빵이 다 모이면 손님이 알아서 가져가요 (덜 기다릴 수 있는 손님부터)
  S.custs.map((c,k)=>[c,k]).filter(([c])=>c&&!c.bye).sort((a,b)=>a[0].left-b[0].left)
@@ -576,8 +616,8 @@ function end(){
  const s=S.money;
  $('oW').textContent=s.toLocaleString();
  $('oKid').src=IMG[(S.missed>S.served||!S.served)?'cu_grandma_mad':'cu_grandma_happy'];
- $('oT').textContent=s>=30000?'골목 최고 사장님!':s>=15000?'오늘 장사 대박!':s>=6000?'수고했어요 사장님~':s>0?'내일은 더 잘할 거야!':'오늘은 공쳤다…';
- $('oSub').textContent=`손님 ${S.served}명에게 팔았어요`+(S.missed?` · ${S.missed}명은 그냥 갔어요`:'');
+ $('oT').textContent=s>=60000?'골목 최고 사장님!':s>=30000?'오늘 장사 대박!':s>=12000?'수고했어요 사장님~':s>0?'내일은 더 잘할 거야!':'오늘은 공쳤다…';
+ $('oSub').textContent=`손님 ${S.served}명에게 팔았어요`+(S.missed?` · ${S.missed}명은 그냥 갔어요`:'')+(S.maxCombo>=2?` · 최고 ${S.maxCombo}콤보`:'');
  $('loot').innerHTML=`<div><img src="${goldURL||IMG.half_pat}" alt=""><b>${S.sold}개</b>판 붕어빵</div><div><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6b3e08" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.4 5.6 6 .6-4.5 4 1.3 5.9L12 16l-5.2 3.1 1.3-5.9-4.5-4 6-.6z" fill="#ffc93c"/></svg></span><b>${S.perfect}개</b>완벽하게 구움</div><div><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6b3e08" stroke-width="1.8" stroke-linecap="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-2 1-3.5 2-5 .3 2 1.2 3 2.5 3-1-3 .5-6 1.5-9z" fill="#5a2c16"/></svg></span><b>${S.ruined+S.trashed}개</b>타거나 버림</div>`;
  const isNew=s>mine;if(isNew){mine=s;saveLocal()}
  $('oMsg').textContent=isNew&&s>0?'신기록!':'내 최고 '+mine.toLocaleString()+'원';showMine();
