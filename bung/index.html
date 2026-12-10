@@ -203,6 +203,18 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 @keyframes evb{to{filter:brightness(1.15)}}
 .cust.ev .bub{box-shadow:0 0 0 3px #ffd34d,0 3px 0 #0003}
 .cust.ev .bub .its{grid-template-columns:repeat(3,1fr)}.cust.ev .bub .it{font-size:15px}.cust.ev .bub .it img{width:28px;height:24px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 4px}
+.steps .st{display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .25s}
+.steps .pic{width:100%;aspect-ratio:1;border-radius:16px;background:#fff4dc;border:2.5px solid #f3e2c0;display:grid;place-items:center;overflow:hidden;transition:background .25s,border-color .25s,box-shadow .25s}
+.steps .pic img{width:78%;height:78%;object-fit:contain}
+.steps .cu .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.steps span{display:flex;align-items:center;gap:3px;font:14px Jua,sans-serif;color:#9a7a58;white-space:nowrap}
+.steps span b{width:17px;height:17px;border-radius:50%;background:#f0dfbf;color:#fff;font:11px/17px Jua,sans-serif;text-align:center;font-weight:400}
+.steps .st.on{transform:translateY(-3px)}
+.steps .st.on .pic{background:#ffe9a8;border-color:#ffc83d;box-shadow:0 4px 0 #e9b23a}
+.steps .st.on span{color:#6b3e08}
+.steps .st.on span b{background:#ffc83d;color:#6b3e08}
+.nickpop .howto{font-size:15px;line-height:1.55}
 </style>
 <style>
 /* 붕어빵 테마 덮어쓰기 */
@@ -343,9 +355,8 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
     </div></div>
     <div class="ov dim" id="ovNick" hidden><form class="pop nickpop" id="nickForm">
       <h2 class="ready">이렇게 하면 돼요!</h2>
-      <div class="demo" id="demo" aria-label="반죽 붓기, 속 넣기, 뒤집기, 손님이 가져가기 순서"></div>
-      <div id="demoCap">반죽을 붓고</div>
-      <p class="howto"><b>붕어빵 위에 ‘지금!’이 뜨면 눌러서 뒤집고 꺼내요!</b><br>주문한 붕어빵이 다 모이면 손님이 알아서 가져가요<br>연속으로 ‘완벽!’이면 콤보 🔥</p>
+      <div class="steps" id="steps" aria-label="반죽 붓기, 속 넣기, 뒤집기, 손님이 가져가기 순서"></div>
+      <p class="howto"><b>‘지금!’이 뜨면 눌러서 뒤집고 꺼내요</b><br>연속으로 ‘완벽!’이면 콤보 🔥</p>
       <div class="nickbox">
       <label class="nlabel" for="nick">내 닉네임</label>
       <div class="nickin">
@@ -626,9 +637,9 @@ function end(){
 }
 $('bStart').onclick=()=>{unlock();askNick(start)};$('bAgain').onclick=start;$('bQuick').onclick=()=>$('bAgain').click();$('bHome').onclick=goHome;
 /* 시작 팝업 데모: 반죽 → 속 → 뒤집기 → 손님 */
-{const D=$('demo'),cap=$('demoCap');const steps=[[IMG.tool_batter,'반죽을 붓고'],[IMG.spoon_pat,'속을 넣고'],[null,'금빛이면 뒤집어서 꺼내면'],[IMG.cu_santa_happy,'손님이 알아서 가져가요!']];
- D.innerHTML=steps.map((s,i)=>`<div class="st"><b>${i+1}</b><img alt="" ${s[0]?`src="${s[0]}"`:'data-gold'}></div>`).join('');let k=0;
- setInterval(()=>{if($('ovNick').hidden)return;const g=D.querySelector('[data-gold]');if(g&&goldURL&&!g.src)g.src=goldURL;[...D.children].forEach((e,i)=>e.classList.toggle('on',i===k));cap.textContent=steps[k][1];k=(k+1)%4},900)}
+{const D=$('steps');const steps=[[IMG.tool_batter,'반죽'],[IMG.spoon_pat,'속 넣기'],[null,'뒤집기'],[IMG.cu_santa_happy,'손님 OK']];
+ D.innerHTML=steps.map((s,i)=>`<div class="st${i===3?' cu':''}"><div class="pic"><img alt="" ${s[0]?`src="${s[0]}"`:'data-gold'}></div><span><b>${i+1}</b>${s[1]}</span></div>`).join('');let k=0;
+ setInterval(()=>{if($('ovNick').hidden)return;const g=D.querySelector('[data-gold]');if(g&&goldURL&&!g.src)g.src=goldURL;[...D.children].forEach((e,i)=>e.classList.toggle('on',i===k));k=(k+1)%4},900)}
 
 /* ---------- 랭킹 (Supabase) ---------- */
 const SUPABASE_URL='https://wbfbvkymmjvhnljbdfog.supabase.co';
