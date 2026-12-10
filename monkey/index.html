@@ -36,8 +36,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .back{position:absolute;z-index:7;left:14px;top:calc(56px + env(safe-area-inset-top));height:46px;padding:0 16px 0 8px;display:flex;align-items:center;gap:2px;border-radius:23px;background:#fff;border:2px solid #f0e3cc;box-shadow:0 3px 0 #f0e3cc;font:16px Jua,sans-serif;color:#6b3e08;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .back svg{width:22px;height:22px}.back:active{transform:translateY(2px);box-shadow:0 1px 0 #f0e3cc}
 @media(max-width:520px){.back{top:calc(16px + env(safe-area-inset-top))}}
-.exitb{left:14px!important;right:auto!important;transform:none!important;margin-left:0!important}.exitb[hidden]{display:none!important}.quitpop{width:min(300px,100%);text-align:center}.quitpop h2{font-size:28px!important;margin:0 0 6px}.quitpop p{margin:0 0 16px;color:#8a6a50;font-size:16px}
-.exitb{left:auto!important;right:70px!important}
+.exitb{left:auto!important;right:14px!important;transform:none!important;margin-left:0!important}#bExit.exitb{top:calc(11px + env(safe-area-inset-top))!important}#hud{right:70px!important}.exitb[hidden]{display:none!important}.quitpop{width:min(300px,100%);text-align:center}.quitpop h2{font-size:28px!important;margin:0 0 6px}.quitpop p{margin:0 0 16px;color:#8a6a50;font-size:16px}
 </style>
 </head>
 <body>
@@ -915,7 +914,7 @@ $('bSnd').onclick=e=>{e.stopPropagation();audioInit();setSound(!SND.on)};setSoun
 }
 </script>
 <script>(()=>{const $=i=>document.getElementById(i),ex=$('bExit'),q=$('ovQuit');
-setInterval(()=>{const h=$('hud'),o=$('ovOver');const tb=$('tabbar'),os=$('ovStart');ex.hidden=!(tb&&tb.classList.contains('off')&&o&&o.hidden&&(!os||os.hidden)&&q.hidden)},200);
+setInterval(()=>{const h=$('hud'),o=$('ovOver');const tb=$('tabbar'),os=$('ovStart');ex.hidden=!(tb&&tb.classList.contains('off')&&o&&o.hidden&&(!os||os.hidden)&&q.hidden);const sd=$('bSnd');if(sd)sd.style.visibility=(tb&&tb.classList.contains('off')&&o&&o.hidden&&(!os||os.hidden))?'hidden':''},200);
 ex.addEventListener('pointerdown',e=>e.stopPropagation());
 ex.onclick=e=>{e.stopPropagation();window.__pz=1;q.hidden=false};
 q.addEventListener('pointerdown',e=>e.stopPropagation());
