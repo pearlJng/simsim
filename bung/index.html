@@ -189,7 +189,6 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 @media(max-width:520px){.snd.low{top:calc(106px + env(safe-area-inset-top))}}
 .kicker{display:inline-flex;font-size:19px;padding:4px 18px 4px 5px;margin:0 0 14px;font-family:Jua,sans-serif}.kicker b{font-weight:400;color:#ff5a7a}
 .kicker{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:0;background:none;box-shadow:none;font:22px Jua,sans-serif;color:#8a3b4d;-webkit-text-stroke:5px #fff;paint-order:stroke fill}.kicker b{font-weight:400;color:#ff5a7a}.kicker .sly{width:32px;height:32px;flex:none;transform:rotate(-6deg)}
-#ovOver .pop{position:relative}.qagain{position:absolute;top:-12px;right:-6px;z-index:2;display:flex;align-items:center;gap:5px;height:44px;padding:0 16px 0 12px;border:0;border-radius:22px;background:#ffc83d;color:#5a3410;font:20px Jua,sans-serif;box-shadow:0 4px 0 #e09b12;cursor:pointer;animation:qin .35s cubic-bezier(.3,1.6,.5,1) both}.qagain:active{transform:translateY(3px);box-shadow:0 1px 0 #e09b12}@keyframes qin{from{transform:scale(.4);opacity:0}}
 *{touch-action:manipulation}html,body{-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
 .combo{position:absolute;z-index:5;left:50%;top:424px;transform:translateX(-50%);display:none;font-family:Jua,sans-serif;font-size:22px;color:#fff;background:#ff8a3d;border-radius:999px;padding:3px 16px;box-shadow:0 3px 0 #d0601d;white-space:nowrap;pointer-events:none}
 .combo.on{display:block}
@@ -352,7 +351,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
       <button class="btn" id="bStart">장사 시작</button>
       <p class="tip">노릇노릇 구워서 <em>용돈</em> 벌자!</p>
     </div></div>
-    <div class="ov dim" id="ovOver" hidden><div class="pop"><button class="qagain" id="bQuick" type="button" aria-label="바로 다시하기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>다시하기</button>
+    <div class="ov dim" id="ovOver" hidden><div class="pop">
       <img id="oKid" class="okid" alt="">
       <h2 id="oT">오늘 장사 끝!</h2>
       <p id="oSub" style="margin:0 0 6px">&nbsp;</p>
@@ -658,7 +657,7 @@ function end(){
  setTimeout(()=>{$('ovOver').hidden=false;$('ovOver').scrollTop=0},500);
  lastWon=s;sent=false;autoSend();arcadeShow();
 }
-$('bStart').onclick=()=>{unlock();askNick(start)};$('bAgain').onclick=start;$('bQuick').onclick=()=>$('bAgain').click();$('bHome').onclick=goHome;
+$('bStart').onclick=()=>{unlock();askNick(start)};$('bAgain').onclick=start;$('bHome').onclick=goHome;
 /* 시작 팝업 데모: 반죽 → 속 → 뒤집기 → 손님 */
 {const D=$('steps');const steps=[[IMG.tool_batter,'반죽'],[IMG.spoon_pat,'속 넣기'],[null,'뒤집기'],[IMG.cu_santa_happy,'손님 OK']];
  D.innerHTML=steps.map((s,i)=>`<div class="st${i===3?' cu':''}"><div class="pic"><img alt="" ${s[0]?`src="${s[0]}"`:'data-gold'}></div><span><b>${i+1}</b>${s[1]}</span></div>`).join('');let k=0;
