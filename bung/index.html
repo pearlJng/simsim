@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>붕어빵 한 봉지</title>
 <meta name="claude:search" content="붕어빵 한 봉지: 겨울밤 골목 포장마차에서 붕어빵 가게를 운영하는 캐주얼 모바일 타이쿤 게임. 무쇠 틀에 반죽을 붓고 팥, 슈크림, 피자 속을 넣어 굽고, 금빛으로 노릇해지면 뒤집어 꺼내면 줄 선 손님이 가져가며 돈을 번다. 닉네임 랭킹과 크리스마스 음악이 있는 폰 모양 화면.">
 <meta name="description" content="겨울밤 골목 포장마차, 노릇노릇 붕어빵 구워서 용돈 벌자!">
@@ -190,6 +190,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .kicker{display:inline-flex;font-size:19px;padding:4px 18px 4px 5px;margin:0 0 14px;font-family:Jua,sans-serif}.kicker b{font-weight:400;color:#ff5a7a}
 .kicker{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:0;background:none;box-shadow:none;font:22px Jua,sans-serif;color:#8a3b4d;-webkit-text-stroke:5px #fff;paint-order:stroke fill}.kicker b{font-weight:400;color:#ff5a7a}.kicker .sly{width:32px;height:32px;flex:none;transform:rotate(-6deg)}
 #ovOver .pop{position:relative}.qagain{position:absolute;top:-12px;right:-6px;z-index:2;display:flex;align-items:center;gap:5px;height:44px;padding:0 16px 0 12px;border:0;border-radius:22px;background:#ffc83d;color:#5a3410;font:20px Jua,sans-serif;box-shadow:0 4px 0 #e09b12;cursor:pointer;animation:qin .35s cubic-bezier(.3,1.6,.5,1) both}.qagain:active{transform:translateY(3px);box-shadow:0 1px 0 #e09b12}@keyframes qin{from{transform:scale(.4);opacity:0}}
+*{touch-action:manipulation}html,body{-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
 </style>
 <style>
 /* 붕어빵 테마 덮어쓰기 */
@@ -669,5 +670,9 @@ loadRank();setInterval(()=>{if(!$('vRank').hidden)loadRank()},15000);
 {unlock();setTimeout(()=>{if(ac&&ac.state==='running'&&!music&&!(S&&S.run))musicStart('home')},120)}
 }
 </script>
+<script>(()=>{const no=e=>e.preventDefault();
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,no,{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',no,{passive:false});})();</script>
 </body>
 </html>
