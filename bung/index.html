@@ -228,8 +228,9 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .home{background:linear-gradient(180deg,#1c2046cc 0%,#22264ab8 34%,#4a2f3ad0 60%,#8a4a2ef0 80%,var(--wood) 96%)!important;align-content:center!important;padding:calc(110px + env(safe-area-inset-top)) 28px calc(86px + env(safe-area-inset-bottom))!important}
 .home>div{padding-top:0!important}
 #gs.idle .trash,#gs.idle #ghost{visibility:hidden}
-.exitb{width:38px!important;height:38px!important;top:calc(14px + env(safe-area-inset-top))!important}
-.exitb svg{width:19px;height:19px}
+/* 플레이 중: 나가기·소리 버튼을 시간·돈 사이 가운데에 나란히 */
+#bExit.exitb{left:50%!important;right:auto!important;margin-left:-52px!important;transform:none!important}
+#bSnd.low{margin-left:6px!important}
 @media(max-height:760px){.home{padding-top:calc(84px + env(safe-area-inset-top))!important;padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}.home .hero{height:170px;margin:8px auto 8px}.home .logo{font-size:clamp(40px,12vw,50px)}}
 @media(max-height:640px){.home .hero{height:130px}}
 </style>
