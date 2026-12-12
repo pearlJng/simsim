@@ -93,7 +93,7 @@ document.addEventListener('pointerdown',e=>{if(!e.isTrusted)return;if(e.target&&
   if(!passed&&robotic())human()},{capture:true});
 function robotic(){const t=I.t;if(t.length<26)return false;const d=[];for(let i=1;i<t.length;i++){const x=t[i]-t[i-1];if(x>60&&x<1500)d.push(x)}
   if(d.length<24)return false;const m=d.reduce((a,b)=>a+b,0)/d.length,sd=Math.sqrt(d.reduce((a,b)=>a+(b-m)*(b-m),0)/d.length);return sd/m<0.035}
-window.__rankBlock=()=>window.__isBot?'자동 프로그램이 감지돼서 랭킹에 올릴 수 없어요':window.__suspect?'사람 확인을 마치지 않아서 랭킹에 올릴 수 없어요':I.mouse>0?'PC 마우스로 한 판은 랭킹에 안 올라가요 · 폰에서 해주세요':'';
+window.__rankBlock=()=>window.__isBot?'자동 프로그램이 감지돼서 랭킹에 올릴 수 없어요':window.__suspect?'사람 확인을 마치지 않아서 랭킹에 올릴 수 없어요':'';   // 어떤 기기든 사람이면 랭킹 등록 (AI·봇만 막아요)
 addEventListener('DOMContentLoaded',()=>{
   if(auto)wall();
   const n=document.createElement('div');n.className='ai-note';n.setAttribute('role','note');
