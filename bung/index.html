@@ -190,11 +190,27 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .kicker{display:inline-flex;font-size:19px;padding:4px 18px 4px 5px;margin:0 0 14px;font-family:Jua,sans-serif}.kicker b{font-weight:400;color:#ff5a7a}
 .kicker{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:0;background:none;box-shadow:none;font:22px Jua,sans-serif;color:#8a3b4d;-webkit-text-stroke:5px #fff;paint-order:stroke fill}.kicker b{font-weight:400;color:#ff5a7a}.kicker .sly{width:32px;height:32px;flex:none;transform:rotate(-6deg)}
 *{touch-action:manipulation}html,body{-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
-.combo{position:absolute;z-index:6;right:16px;top:calc(102px + env(safe-area-inset-top));display:none;font-family:Jua,sans-serif;font-size:17px;line-height:1;color:#fff;letter-spacing:.5px;white-space:nowrap;pointer-events:none;transform-origin:100% 50%;-webkit-text-stroke:4px #6b2a10;paint-order:stroke fill}
-.combo.on{display:block}
-.combo.fever{color:#ffe14d;-webkit-text-stroke-color:#b3123a;animation:fev .5s ease-in-out infinite alternate}
-.combo b{font-weight:400}
-@media(max-width:370px){.combo{font-size:15px;top:calc(100px + env(safe-area-inset-top))}}
+.combo{position:absolute;z-index:6;right:24px;top:432px;display:none;font-family:Jua,sans-serif;line-height:1;color:#fff;white-space:nowrap;pointer-events:none;transform-origin:100% 70%;-webkit-text-stroke:6px #d61f3c;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #6e0b1e)}
+.combo.on{display:flex;align-items:baseline;gap:3px}
+.combo .cl{font-size:16px;color:#ffe14d;letter-spacing:1.5px}
+.combo .cn{font-size:36px;letter-spacing:-.5px}
+.combo .cf{font-size:26px;-webkit-text-stroke:0;display:inline-block;animation:flk .6s ease-in-out infinite alternate;transform-origin:50% 90%}
+.combo.bump .cf{animation:fpop .45s cubic-bezier(.3,1.6,.5,1),flk .6s ease-in-out .45s infinite alternate}
+.combo.fever .cn{color:#ffe14d}.combo.fever{-webkit-text-stroke-color:#ff2a4a;filter:drop-shadow(0 4px 0 #6e0b1e) drop-shadow(0 0 12px #ff8a1c);animation:fev .45s ease-in-out infinite alternate}
+@keyframes fpop{0%{transform:scale(1)}35%{transform:scale(1.9) rotate(-8deg)}100%{transform:scale(1)}}
+@keyframes flk{to{transform:scale(1.12)}}
+/* 피버 타임: 화면 테두리 크리스마스 전구 + 위쪽 띠배너 */
+#fevFrame{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .3s}
+#fevFrame.on{opacity:1}
+#fevFrame::before{content:"";position:absolute;inset:0;padding:11px;background:repeating-linear-gradient(45deg,#e0263c 0 9px,#fff 9px 13px,#2a9d4b 13px 22px,#fff 22px 26px);background-size:36.77px 36.77px;animation:cane 1.2s linear infinite;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#fevFrame::after{content:"";position:absolute;inset:11px;border-radius:4px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #5a1a14,inset 0 0 22px #ff3b4f44}
+@keyframes cane{to{background-position:36.77px 0}}
+#fevBand{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 9px);height:28px;z-index:29;overflow:hidden;pointer-events:none;background:linear-gradient(90deg,#c8102e,#ff4a3d,#c8102e);box-shadow:0 3px 0 #6e0b1e,0 0 14px #ff8a1c99;border-top:2px solid #ffd23f;border-bottom:2px solid #ffd23f;transform:scaleY(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+#fevBand.on{transform:scaleY(1)}
+#fevBand .mq{display:flex;width:max-content;animation:mq 3.2s linear infinite}
+#fevBand span{font-family:Jua,sans-serif;font-size:17px;line-height:24px;color:#fff;white-space:nowrap;padding-right:8px;-webkit-text-stroke:3px #6e0b1e;paint-order:stroke fill}
+@keyframes mq{to{transform:translateX(-50%)}}
 @keyframes fev{to{transform:scale(1.08)}}
 .banner{position:absolute;z-index:31;left:50%;top:300px;transform:translate(-50%,0);width:max-content;white-space:nowrap;font-family:Jua,sans-serif;font-size:21px;color:#fff;border-radius:16px;padding:9px 16px;text-align:center;box-shadow:0 4px 0 #0003;opacity:0;pointer-events:none}
 .banner.show{animation:bnr 2.6s ease forwards}
@@ -407,7 +423,7 @@ addEventListener('DOMContentLoaded',()=>{
       <div class="tools" id="tools"></div>
       <div id="fx"><div id="hand"></div></div>
     </div></div>
-    <div class="combo" id="combo"></div><div class="banner" id="banner"></div><div class="hud off" id="hud"><div class="pill" id="pT"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff"/><path d="M12 9v4.2l2.6 1.6M9.5 3.5h5"/></svg></i><span id="hT">120초</span></div><div class="pill"><i class="r"><svg viewBox="0 0 24 24" fill="none" stroke="#7a3a14" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#fff"/><path d="M9 9.5l1.5 5 1.5-4 1.5 4 1.5-5M8.5 12h7" stroke-linecap="round"/></svg></i><span id="hM">0원</span></div></div>
+    <div class="combo" id="combo"></div><div id="fevFrame"></div><div id="fevBand"><div class="mq"><span>🔥 FEVER TIME ✦ 판매가 1.5배 ✦ </span><span>🔥 FEVER TIME ✦ 판매가 1.5배 ✦ </span><span>🔥 FEVER TIME ✦ 판매가 1.5배 ✦ </span><span>🔥 FEVER TIME ✦ 판매가 1.5배 ✦ </span></div></div><div class="banner" id="banner"></div><div class="hud off" id="hud"><div class="pill" id="pT"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff"/><path d="M12 9v4.2l2.6 1.6M9.5 3.5h5"/></svg></i><span id="hT">120초</span></div><div class="pill"><i class="r"><svg viewBox="0 0 24 24" fill="none" stroke="#7a3a14" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#fff"/><path d="M9 9.5l1.5 5 1.5-4 1.5 4 1.5-5M8.5 12h7" stroke-linecap="round"/></svg></i><span id="hM">0원</span></div></div>
     <button class="snd low exitb" id="bExit" type="button" aria-label="게임 그만하기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#6b3e08" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
     <div class="ov dim" id="ovQuit" hidden><div class="pop quitpop"><h2>그만할까요?</h2><p>지금 판은 기록되지 않아요</p><div class="row2"><button class="btn sub" id="bQuitNo" type="button">계속하기</button><button class="btn" id="bQuitYes" type="button">나가기</button></div></div></div>
     <button class="snd" id="bSnd" aria-label="소리 켜기/끄기" aria-pressed="false"></button>
@@ -531,6 +547,7 @@ const TRK={
 const BASS={C:['C3','G3'],F:['F3','C4'],G:['G3','D4']};
 let music=null;
 function musicStart(name='play'){if(!ac||muted)return;if(music&&music.name===name)return;musicStop();bus();const t=ac.currentTime+.1,T=TRK[name];music={name,T,beat:60/T.bpm,i:0,next:t,mi:0,mt:t};music.timer=setInterval(sched,60);sched()}
+function feverFx(on){for(const id of['fevFrame','fevBand'])if($(id))$(id).classList.toggle('on',!!on);if(music)music.beat=60/music.T.bpm/(on?1.3:1)}   // 피버 땐 노래도 1.3배 빠르게
 function musicStop(){if(music){clearInterval(music.timer);music=null}}
 function sched(){if(!music)return;const until=ac.currentTime+.25,{T,beat}=music,soft=music.name==='home';
  while(music.mt<until){const[n,d]=T.mel[music.mi];bell(NOTE[n],Math.min(soft?1:.6,d*beat*1.1),soft?.045:.055,music.mt);tone(NOTE[n],d*beat*.9,'triangle',soft?.018:.025,0,music.mt);music.mt+=d*beat;music.mi=(music.mi+1)%T.mel.length}
@@ -591,12 +608,14 @@ function addCombo(x,y){S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);
  if(S.combo>=2){const bonus=20*Math.min(S.combo,10);S.money+=bonus;
   setTimeout(()=>pop(`${S.combo} 콤보! +${bonus}원`,x,y-30,'#ffb03a'),150);
   const f=660*Math.pow(2,Math.min(S.combo,12)/12);setTimeout(()=>{bell(f,.3,.09);bell(f*1.5,.3,.05)},120)}
- if(S.combo%8===0&&!(S.fever>0)){S.fever=8;banner('🔥 피버 타임! 판매가 1.5배','#ff6a3d');[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>bell(f,.4,.08),i*60));jingle(.1,0,.4)}
+ if(S.combo%8===0&&!(S.fever>0)){S.fever=8;feverFx(1);[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>bell(f,.4,.08),i*60));jingle(.1,0,.4)}
  comboUI()}
 function breakCombo(){if(S.combo>=3){pop('콤보 끊김…',195,240,'#cfe3ff')}S.combo=0;comboUI()}
-function comboUI(){const e=$('combo');if(!e)return;if(!S||S.combo<2&&!(S.fever>0)){e.className='combo';return}
- e.className='combo on'+(S.fever>0?' fever':'');e.innerHTML=S.combo>=2?`COMBO ${S.combo} 🔥`:'🔥';   // 피버 땐 노랗게 두근두근
- e.animate([{transform:'translateX(-50%) scale(1.25)'},{transform:'translateX(-50%) scale(1)'}],{duration:220})}
+function comboUI(){const e=$('combo');if(!e)return;if(e.parentElement!==$('gsi'))$('gsi').appendChild(e);  // 붕어빵 틀 오른쪽 위에 붙어 다녀요
+ if(!S||S.combo<2&&!(S.fever>0)){e.className='combo';return}
+ e.className='combo on'+(S.fever>0?' fever':'');if(S.combo>=2&&e.dataset.n!=S.combo){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}e.dataset.n=S.combo;
+ e.innerHTML=S.combo>=2?`<span class="cl">COMBO</span><span class="cn">${S.combo}</span><span class="cf">🔥</span>`:'<span class="cf">🔥</span>';   // 피버 땐 노랗게 두근두근
+}
 function banner(t,col){const b=$('banner');b.textContent=t;b.style.background=col;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 function flipAnim(i){const e=slotEls[i];e.classList.remove('flipping');void e.offsetWidth;e.classList.add('flipping')}
 function tapSlot(i){
@@ -665,7 +684,7 @@ function step(dt){if(window.__pz)return;
  const bt=bakeT();S.slots.forEach(s=>{if(s.st==='cook')s.d[s.side-1]+=dt/bt});
  S.next-=dt;
  const room=S.q.length<3;
- if(S.fever>0){S.fever-=dt;if(S.fever<=0){S.fever=0;comboUI()}}
+ if(S.fever>0){S.fever-=dt;if(S.fever<=0){S.fever=0;feverFx(0);comboUI()}}
  if(S.buzz>0)S.buzz-=dt;
  if(!S.rushShown&&S.t>=DAY-20){S.rushShown=1;banner('⏰ 마감 러시!','#7a4cd6')}
  if(S.evQ.length&&S.t>=S.evQ[0].t&&S.q.length<4&&S.t<DAY-8){spawn(S.evQ.shift().type);S.next=Math.max(S.next,1.5)}
@@ -710,15 +729,15 @@ function fitGS(){const r=board.getBoundingClientRect();const s=Math.min(r.width/
  gs.style.background=`var(--bgi) 0 ${oy+318-318*k}px/${Wd}px ${585*k}px no-repeat,linear-gradient(#22264a ${oy+318}px,var(--wood) ${oy+318}px)`;
  const f=document.querySelector('#gsi .front');if(f){f.style.left=-ex+'px';f.style.right=-ex+'px';f.style.backgroundSize=`${Wd}px 585px`}
  // 작은 화면에선 위쪽 버튼들도 같이 줄여요
- const u=Math.max(.8,Math.min(1,s));for(const id of['hud','bExit','combo'])if($(id))$(id).style.zoom=u}
+ const u=Math.max(.8,Math.min(1,s));for(const id of['hud','bExit'])if($(id))$(id).style.zoom=u}
 new ResizeObserver(fitGS).observe(board);fitGS();
 function showTab(v){for(const b of $('tabbar').children)b.setAttribute('aria-selected',b.dataset.v===v);$('vRank').hidden=v!=='rank';$('bSnd').hidden=v!=='play'||!$('ovOver').hidden;if(v==='rank')loadRank()}
 for(const b of $('tabbar').children)b.onclick=()=>showTab(b.dataset.v);
 {const tick=()=>{const d=new Date();$('clock').textContent=(d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,20000)}
-function start(){unlock();gs.classList.remove('idle');$('ovStart').hidden=true;$('ovOver').hidden=true;showTab('play');$('tabbar').classList.add('off');$('bSnd').hidden=false;$('bSnd').classList.add('low');$('hud').classList.remove('off');
+function start(){unlock();feverFx(0);gs.classList.remove('idle');$('ovStart').hidden=true;$('ovOver').hidden=true;showTab('play');$('tabbar').classList.add('off');$('bSnd').hidden=false;$('bSnd').classList.add('low');$('hud').classList.remove('off');
  musicStart('play');newDay();$('custs').innerHTML='';sel=0;drawTools();draw();last=0;acc=0;requestAnimationFrame(loop)}
-window.__goHome=()=>goHome();function goHome(){musicStart('home');gs.classList.add('idle');S=null;$('custs').innerHTML='';ctxs.forEach(x=>x.clearRect(0,0,164,116));hand.innerHTML='';$('ovOver').hidden=true;$('ovStart').hidden=false;$('tabbar').classList.remove('off');$('hud').classList.add('off');$('bSnd').hidden=false;$('bSnd').classList.remove('low');showMine()}
-function end(){
+window.__goHome=()=>goHome();function goHome(){feverFx(0);musicStart('home');gs.classList.add('idle');S=null;$('custs').innerHTML='';ctxs.forEach(x=>x.clearRect(0,0,164,116));hand.innerHTML='';$('ovOver').hidden=true;$('ovStart').hidden=false;$('tabbar').classList.remove('off');$('hud').classList.add('off');$('bSnd').hidden=false;$('bSnd').classList.remove('low');showMine()}
+function end(){feverFx(0);
  S.run=false;draw();musicStop();sfx.end();hand.innerHTML='';
  $('hud').classList.add('off');$('bSnd').hidden=true;$('tabbar').classList.remove('off');
  const s=S.money;
