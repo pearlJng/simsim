@@ -190,7 +190,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .kicker{display:inline-flex;font-size:19px;padding:4px 18px 4px 5px;margin:0 0 14px;font-family:Jua,sans-serif}.kicker b{font-weight:400;color:#ff5a7a}
 .kicker{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:0;background:none;box-shadow:none;font:22px Jua,sans-serif;color:#8a3b4d;-webkit-text-stroke:5px #fff;paint-order:stroke fill}.kicker b{font-weight:400;color:#ff5a7a}.kicker .sly{width:32px;height:32px;flex:none;transform:rotate(-6deg)}
 *{touch-action:manipulation}html,body{-webkit-text-size-adjust:100%}*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input{-webkit-user-select:text;user-select:text}
-.combo{position:absolute;z-index:5;right:14px;top:calc(104px + env(safe-area-inset-top));display:none;font-family:Jua,sans-serif;font-size:18px;color:#fff;background:#ff8a3d;border-radius:999px;padding:3px 16px;box-shadow:0 3px 0 #d0601d;white-space:nowrap;pointer-events:none}
+.combo{position:absolute;z-index:6;right:12px;top:653px;display:none;font-family:Jua,sans-serif;font-size:16px;line-height:1.3;color:#fff;background:#ff8a3d;border-radius:999px;padding:3px 16px;box-shadow:0 3px 0 #d0601d;white-space:nowrap;pointer-events:none}
 .combo.on{display:block}
 .combo.fever{background:linear-gradient(90deg,#ff3d6e,#ffb03a,#ff3d6e);background-size:200% 100%;animation:fev 1s linear infinite;box-shadow:0 3px 0 #c0263f,0 0 18px #ffb03a}
 .combo b{font-weight:400;color:#fff7b0}
@@ -592,7 +592,8 @@ function addCombo(x,y){S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);
  if(S.combo%8===0&&!(S.fever>0)){S.fever=8;banner('🔥 피버 타임! 판매가 1.5배','#ff6a3d');[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>bell(f,.4,.08),i*60));jingle(.1,0,.4)}
  comboUI()}
 function breakCombo(){if(S.combo>=3){pop('콤보 끊김…',195,240,'#cfe3ff')}S.combo=0;comboUI()}
-function comboUI(){const e=$('combo');if(!e)return;if(!S||S.combo<2&&!(S.fever>0)){e.className='combo';return}
+function comboUI(){const e=$('combo');if(!e)return;if(e.parentElement!==$('gs'))$('gs').appendChild(e);  // 붕어빵 틀 아래 빈 자리에 붙어 다녀요
+ if(!S||S.combo<2&&!(S.fever>0)){e.className='combo';return}
  e.className='combo on'+(S.fever>0?' fever':'');e.innerHTML=(S.fever>0?'<b>FEVER</b> ':'')+(S.combo>=2?`🔥 ${S.combo} 콤보`:'');
  e.animate([{transform:'translateX(-50%) scale(1.25)'},{transform:'translateX(-50%) scale(1)'}],{duration:220})}
 function banner(t,col){const b=$('banner');b.textContent=t;b.style.background=col;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
