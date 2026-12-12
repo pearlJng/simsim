@@ -68,6 +68,10 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
  .loot img,.loot .jk{height:16px!important;width:auto;margin:0!important;font-size:13px!important;line-height:16px!important}
  .loot b{display:inline!important;font-size:14px!important}
 }
+/* 작전 개시 버튼은 항상 맨 앞에서 눌리게 */
+#bGo{position:relative;z-index:5;min-height:56px}
+.bubbles{z-index:1}
+@media(max-height:740px){.story{gap:12px!important}.opname{font-size:24px}.bubbles{gap:5px}.bubbles span{font-size:13px;padding:7px 11px}}
 </style>
 </head>
 <body>
@@ -767,11 +771,15 @@ else{$('bStart').hidden=true;$('ovStart').querySelector('.tip').textContent='물
 const STORY=['용돈이 바닥났다… 💸','엄마 방에 통통한 돼지 저금통이 있지 🐷','엄마가 드라마 보는 지금이 기회야 📺','꾹 누르면 살금살금, 엄마가 돌아보면 얼음! 🥶'];
 let storyTimers=[];
 function hideAll(){$('ovStart').hidden=true;$('ovOver').hidden=true;$('ovStory').hidden=true;showTab('play');$('tabbar').classList.add('off');$('hud').classList.add('off');$('meter').classList.add('off');$('bank').classList.add('off')}
+function fitBubbles(){const bx=$('bubbles'),g=$('bGo'),o=$('ovStory');if(!bx||o.hidden)return;
+  // 말풍선이 '작전 개시' 버튼 자리까지 올라오면 오래된 말풍선부터 지워요
+  const top=g.getBoundingClientRect().top>0&&!g.hidden?g.getBoundingClientRect().bottom+10:o.querySelector('.opname').getBoundingClientRect().bottom+76;
+  while(bx.children.length>1&&bx.getBoundingClientRect().top<top)bx.firstElementChild.remove()}
 function openStory(){
   hideAll();st='story';reset();sneakReset();
   const bx=$('bubbles');bx.textContent='';bx.style.bottom=((LH-floorY()+132)*sc)+'px';$('bGo').hidden=true;$('ovStory').hidden=false;
-  storyTimers.forEach(clearTimeout);storyTimers=STORY.map((line,i)=>setTimeout(()=>{const sp=document.createElement('span');sp.textContent=line;if(i===STORY.length-1)sp.className='hint';bx.append(sp)},400+i*1100));
-  storyTimers.push(setTimeout(()=>{$('bGo').hidden=false;$('bGo').focus()},400+STORY.length*1100));
+  storyTimers.forEach(clearTimeout);storyTimers=STORY.map((line,i)=>setTimeout(()=>{const sp=document.createElement('span');sp.textContent=line;if(i===STORY.length-1)sp.className='hint';bx.append(sp);fitBubbles()},400+i*1100));
+  storyTimers.push(setTimeout(()=>{$('bGo').hidden=false;fitBubbles();$('bGo').focus()},400+STORY.length*1100));
 }
 function beginSneak(){$('bSnd').classList.remove('low');storyTimers.forEach(clearTimeout);hideAll();st='sneak'}
 function again(){$('bSnd').hidden=false;$('bSnd').classList.remove('low');hideAll();reset();sneakReset();st='sneak'}
