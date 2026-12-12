@@ -646,7 +646,7 @@ function sil(it){ // 정체는 숨기고 모양만 보이는 그림자
  else{x.font=`${z*1.7}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(it.e,c.width/2,c.height/2+z*.08)}
  x.globalCompositeOperation='source-in';x.fillStyle='#04102e';x.fillRect(0,0,c.width,c.height);return silC[it.id]=c}
 function spawnSw(zone,force){const y0=ZY[zone][0]+Math.random()*(ZY[zone][1]-ZY[zone][0]);const it=force||pick(y0);const dir=Math.random()<.5?1:-1;
- const sp=(it.p>.4?45+it.p*40:18+Math.random()*12)*(.85+Math.random()*.3);
+ const sp=(it.p>.4?45+it.p*40:18+Math.random()*12)*(.85+Math.random()*.3)*(1+phase()*.15+(rush()?.15:0));
  S.sw.push({it,x:dir>0?-OX-50:W+OX+50,y:y0,dir,sp,ph:Math.random()*6,flee:0,cool:0})}
 function moveSw(dt){for(const w of S.sw){const v=w.flee?w.sp*3.5:w.sp;w.x+=w.dir*v*dt;w.ph+=dt*3;if(w.cool>0)w.cool-=dt}
  S.sw=S.sw.filter(w=>w.x>-OX-80&&w.x<W+OX+80)}
@@ -666,22 +666,25 @@ function goalFound(it){const c=$('goal');S.goalDone=1;
  clearTimeout(goalFound.to);goalFound.to=setTimeout(nextGoal,2600)}
 function nextGoal(){if(!S||!S.goalDone)return;S.goalDone=0;clearTimeout(goalFound.to);$('goal').classList.remove('got');$('gTitle').textContent='찾아줘!';newGoal()}
 function breakCombo(){if(S.combo>=2)setTimeout(()=>tip('콤보 끊김…',1),400);S.combo=0}
-const mult=()=>Math.min(3,1+(S.combo-1)*.5)*(S.fever>0?2:1);
+const mult=()=>Math.max(1,Math.min(3,1+(S.combo-1)*.5))*(S.fever>0?2:1)*(rush()?2:1);
+const phase=()=>S?Math.min(3,Math.floor((120-S.t)/30)):0;   // 30초마다 한 단계씩 빨라져요
+const rush=()=>S&&S.t<=20&&S.t>0;                            // 마지막 20초는 막판 러시
 function lose(msg){fleeBiter();st='idle';S.item=null;S.face='wait';S.tension=0;S.danger=0;S.stun=.8;tip(msg,1.4)}
 function landed(){const it=S.item;st='reveal';sfx.splash();buzz([70,50,140]);   // 낚아 올리면 드르륵
  const isNew=!seen.has(it.id);seen.add(it.id);try{localStorage.setItem('fish-seen',JSON.stringify([...seen]))}catch(_){}
  const oops=it.j&&it!==S.goal;if(oops){S.combo=0;S.inked++;S.octo={t:0,inked:0};sfx.twang()}else{S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo)}if(it===S.goal)S.goalsFound++;const isGoal=it===S.goal,isBonus=it.r<=7;
- let base=it.v*(isBonus?2:1)+(isGoal?S.goalBonus:0);const m=S.combo>=2||S.fever>0?mult():1,pts=Math.round(base*m);
+ let base=it.v*(isBonus?2:1)+(isGoal?S.goalBonus:0);const m=S.combo>=2||S.fever>0||rush()?mult():1,pts=Math.round(base*m);
  S.score+=pts;S.catches.push(it);$('hS').textContent=S.score.toLocaleString()+'점';
- const notes=[];if(isGoal)notes.push('찾던 거다! +'+S.goalBonus);if(isBonus)notes.push('✦ 보너스 아이템 ×2');if(m>1)notes.push((S.combo>=2?S.combo+'연속 ':'')+'×'+m);if(oops)notes.push('🐙 문어 먹물 공격! 콤보 끊김');
+ const notes=[];if(isGoal)notes.push('찾던 거다! +'+S.goalBonus);if(isBonus)notes.push('✦ 보너스 아이템 ×2');if(m>1)notes.push((S.combo>=2?S.combo+'연속 ':'')+'×'+m);if(oops)notes.push('🐙 문어 먹물 공격! 콤보 끊김');if(rush())notes.push('⚡ 막판 러시 ×2');
  S.lastNotes=notes;S.lastPts=pts;if(isGoal){S.lastGoal=it;goalFound(it)}
  if(S.combo>0&&S.combo%5===0){S.fever=8;setTimeout(()=>{tip('🎉 대박 타임! 8초 동안 점수 2배',1.8);sfx.catch()},2000)}
  S.face=it.j?'surprise':'surprise';(it.j?sfx.junk:sfx.catch)();
  for(let i=0;i<14;i++)S.drops.push({x:LX,y:SURF,vx:(Math.random()-.5)*6,vy:-3-Math.random()*5,a:1});
+ if(oops){(S.pops=S.pops||[]).push({txt:'+'+pts,t:0,c:'#cfe0ff'});setTimeout(()=>{if(st==='reveal'){reveal.at=0;closeReveal()}},1900);return}
  setTimeout(()=>{if(st!=='reveal')return;
   $('rNew').hidden=!isNew;$('rPic').innerHTML=it.img?`<img src="${it.img}" alt="">`:it.e;$('rName').textContent=it.n;$('rRar').textContent=rarName(it.r);
   $('rSay').textContent=it.s;$('rVal').textContent='+'+S.lastPts.toLocaleString()+'점';$('rBonus').innerHTML=S.lastNotes.map(n=>`<span>${n}</span>`).join('');
-  const rc=$('rc');rc.style.animation='none';void rc.offsetWidth;rc.style.animation='';$('reveal').hidden=false;reveal.at=performance.now();clearTimeout(reveal.to);reveal.to=setTimeout(()=>{reveal.at=0;closeReveal()},1900)},oops?1900:380)}
+  const rc=$('rc');rc.style.animation='none';void rc.offsetWidth;rc.style.animation='';$('reveal').hidden=false;reveal.at=performance.now();clearTimeout(reveal.to);reveal.to=setTimeout(()=>{reveal.at=0;closeReveal()},1000)},380)}
 function reveal(){}
 function closeReveal(){if(reveal.at&&performance.now()-reveal.at<350)return;clearTimeout(reveal.to);$('reveal').hidden=true;st=S.t<=0?'over':'idle';S.item=null;S.face='wait';downs.clear();S.tension=0;S.stun=.35;
  if(S.t<=0)gameOver()}
@@ -705,17 +708,19 @@ function step(dt){
  S.bob+=dt;S.reelVel*=Math.pow(.02,dt);  // 릴 속도는 금방 줄어듦
  if(S.dip>0)S.dip=Math.max(0,S.dip-dt*1.2);
  if(st!=='home'&&st!=='over'){
-  const cap=S.fever>0?3:2;
-  for(let z=0;z<4;z++){const n=S.sw.filter(w=>!w.flee&&w.z===z).length;if(n<cap&&Math.random()<dt*(S.fever>0?3:1.6)){spawnSw(z);S.sw[S.sw.length-1].z=z}}
+  const ph=phase(),cap=(S.fever>0?3:2)+(ph>=2?1:0)+(rush()?1:0);
+  if(ph>(S.ph||0)){S.ph=ph;tip(['','물고기들이 빨라졌어요!','더 많이 몰려와요!','물속이 북적북적!'][ph],1.6);sfx.catch()}
+  if(rush()&&!S.rushShown){S.rushShown=1;tip('⚡ 막판 러시! 20초 동안 점수 2배',2.2);sfx.catch();buzz([40,40,40])}
+  for(let z=0;z<4;z++){const n=S.sw.filter(w=>!w.flee&&w.z===z).length;if(n<cap&&Math.random()<dt*(S.fever>0?3:1.6)*(1+ph*.35+(rush()?.4:0))){spawnSw(z);S.sw[S.sw.length-1].z=z}}
   if(S.goal&&!S.goalDone&&!S.sw.some(w=>w.it===S.goal&&!w.flee)&&Math.random()<dt*.5){spawnSw(S.goal.z,S.goal);S.sw[S.sw.length-1].z=-1}
   if(S.fever>0)S.fever-=dt;
   moveSw(dt)}
  if(st==='idle'){
   // 손가락으로 끌어서 바늘 깊이를 정해요
   if(S.stun>0)S.stun-=dt;
-  if(downs.size)S.hookY=Math.min(MAXY,S.hookY+230*dt);     // 꾹 누르는 동안 내려가요
-  else if(S.relT>0)S.relT-=dt;                               // 손 떼면 잠깐 멈췄다가
-  else S.hookY=Math.max(SURF+30,S.hookY-170*dt);             // 스르륵 올라와요
+  if(downs.size)S.hookY=Math.min(MAXY,S.hookY+345*dt);     // 꾹 누르는 동안 내려가요
+  else if(S.relT>0)S.relT-=dt*1.5;                               // 손 떼면 잠깐 멈췄다가
+  else S.hookY=Math.max(SURF+30,S.hookY-255*dt);             // 스르륵 올라와요
   {const w=S.stun<=0?nearSw():null;if(w&&w!==S.touchW)buzz([18,50,18]);S.touchW=w}   // 찌에 뭔가 닿으면 톡톡 진동
  }else if(st==='fight'){
   // 톡 칠 때마다 쑥쑥 올라와요. 너무 오래 쉬면 놓쳐요
@@ -729,6 +734,7 @@ function step(dt){
    for(let i=0;i<5;i++)S.ink.push({x:30+Math.random()*(W-60),y:SURF+30+Math.random()*470,r:36+Math.random()*46,a:1.1,d:0,seed:Math.random()*99})}
   if(o.t>1.9)S.octo=null}
  if(S.ink){if(st==='idle')for(const b of S.ink)b.a-=dt*.3;S.ink=S.ink.filter(b=>b.a>0);if(!S.ink.length)S.ink=null}
+ if(S.pops){for(const q of S.pops)q.t+=dt;S.pops=S.pops.filter(q=>q.t<1.2)}
  if(S.shake>0)S.shake-=dt;
  S.rod+=((st==='fight'?S.tension:st==='bite'?.35:0)-S.rod)*Math.min(1,dt*8);
  for(const r of S.ripples){r.r+=dt*60;r.a-=dt*1.2}S.ripples=S.ripples.filter(r=>r.a>0);
@@ -778,6 +784,7 @@ function draw(){
  // 릴
  if(st!=='home'&&st!=='over')drawReel();
  drawInk();drawOcto();
+ if(S&&S.pops)for(const q of S.pops){cx.save();cx.globalAlpha=Math.max(0,1-q.t/1.2);cx.font='26px Jua';cx.textAlign='center';cx.lineWidth=5;cx.strokeStyle='#0b1636';cx.fillStyle=q.c;const yy=SURF-30-q.t*50;cx.strokeText(q.txt,LX,yy);cx.fillText(q.txt,LX,yy);cx.restore()}
  cx.restore();
 }
 function drawSil(it,x,y,dir,a,rare){const c=sil(it),z=c.width/2;cx.save();cx.globalAlpha=a;cx.translate(x,y);cx.scale(dir>0?-1:1,1);cx.drawImage(c,-z,-z);cx.restore();
@@ -807,8 +814,8 @@ function drawReel(){
   return}
  if(st!=='idle')return;
  cx.textAlign='center';
- if(S.combo>=2||S.fever>0){const t=(S.fever>0?'🎉 대박 ':'')+(S.combo>=2?S.combo+'연속 ':'')+'×'+mult();cx.font='18px Jua';const tw=cx.measureText(t).width+22;
-  cx.fillStyle=S.fever>0?'#ff5a6a':'#ff8a1c';cx.beginPath();cx.roundRect(W/2-tw/2,742,tw,30,15);cx.fill();cx.fillStyle='#fff';cx.fillText(t,W/2,763)}
+ if(S.combo>=2||S.fever>0||rush()){const t=(rush()?'⚡ 러시 ':'')+(S.fever>0?'🎉 대박 ':'')+(S.combo>=2?S.combo+'연속 ':'')+'×'+mult();cx.font='18px Jua';const tw=cx.measureText(t).width+22;
+  cx.fillStyle=rush()?'#7a3dff':S.fever>0?'#ff5a6a':'#ff8a1c';cx.beginPath();cx.roundRect(W/2-tw/2,742,tw,30,15);cx.fill();cx.fillStyle='#fff';cx.fillText(t,W/2,763)}
  cx.font='15px Jua';cx.fillStyle='#ffffffcc';cx.fillText(S.ink?'톡톡 눌러서 먹물 닦기!':nearSw()&&S.stun<=0?'지금 톡!':downs.size?'쭉~ 내려가는 중':'꾹 누르면 내려가요',W/2,800);
 }
 /* ---------- 랭킹 ---------- */
