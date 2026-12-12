@@ -463,7 +463,7 @@ addEventListener('DOMContentLoaded',()=>{
     <div class="tap">톡 누르면 바로 다음</div>
   </div></div>
     </div>
-    <div class="hud off" id="hud"><div class="pill" id="pT"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff"/><path d="M12 9v4.2l2.6 1.6M9.5 3.5h5"/></svg></i><span id="hT">60초</span></div><div class="pill"><i class="f"><svg viewBox="0 0 24 24" fill="none" stroke="#123a6b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#fff"/><path d="M13 6.5v7.2a2.6 2.6 0 0 1-5.2 0v-1"/><path d="M7.8 12.7l-1.3 1.3"/></svg></i><span id="hS">0점</span></div></div><div class="goal" id="goal" aria-label="찾아야 할 물건"><b id="gTitle">찾아줘!</b><img id="gImg" alt=""><span id="gPts">+400</span></div>
+    <div class="hud off" id="hud"><div class="pill" id="pT"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff"/><path d="M12 9v4.2l2.6 1.6M9.5 3.5h5"/></svg></i><span id="hT">120초</span></div><div class="pill"><i class="f"><svg viewBox="0 0 24 24" fill="none" stroke="#123a6b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#fff"/><path d="M13 6.5v7.2a2.6 2.6 0 0 1-5.2 0v-1"/><path d="M7.8 12.7l-1.3 1.3"/></svg></i><span id="hS">0점</span></div></div><div class="goal" id="goal" aria-label="찾아야 할 물건"><b id="gTitle">찾아줘!</b><img id="gImg" alt=""><span id="gPts">+400</span></div>
     <button class="snd low exitb" id="bExit" type="button" aria-label="게임 그만하기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#6b3e08" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
     <div class="ov dim" id="ovQuit" hidden><div class="pop quitpop"><h2>그만할까요?</h2><p>지금 판은 기록되지 않아요</p><div class="row2"><button class="btn sub" id="bQuitNo" type="button">계속하기</button><button class="btn" id="bQuitYes" type="button">나가기</button></div></div></div>
     <button class="snd" id="bSnd" aria-label="소리 켜기/끄기" aria-pressed="false"></button>
@@ -520,11 +520,28 @@ const im={};for(const k in IMG){im[k]=new Image();im[k].onload=()=>{if(k.startsW
 const silC={};
 
 /* ---------- 화면 맞추기 ---------- */
-function fit(){const r=$('board').getBoundingClientRect();const s=Math.min(r.width/W,r.height/H);$('fs').style.transform=`translate(-50%,-50%) scale(${s})`;
+// 화면이 어떤 비율이든 남는 좌우·위아래까지 배경으로 채워요 (놀이 영역은 가운데 그대로)
+let OX=0,OY=0,WD=W,HD=H,bgExt=null;
+function buildBg(){if(!im.bg.complete||!im.bg.naturalWidth)return;const c=bgExt||document.createElement('canvas');c.width=Math.ceil(WD*2);c.height=Math.ceil(HD*2);const x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);
+ x.fillStyle='#0d1433';x.fillRect(0,0,WD,HD);
+ const g=im.bg,sx=g.naturalWidth/W,sy=g.naturalHeight/H;
+ const strip=(srcX,srcY,sw,shh,dx,dy,dw,dh,fx,fy)=>{if(dw<=0||dh<=0)return;x.save();x.translate(dx+(fx?dw:0),dy+(fy?dh:0));x.scale(fx?-1:1,fy?-1:1);x.drawImage(g,srcX*sx,srcY*sy,sw*sx,shh*sy,0,0,dw,dh);x.restore()};
+ // 가운데 원본, 좌우·위아래는 가장자리를 거울처럼 이어 붙여요
+ strip(0,0,W,H,OX,OY,W,H,0,0);
+ const ex=Math.min(OX,W),ey=Math.min(OY,H);
+ strip(0,0,ex,H,OX-ex,OY,ex,H,1,0);strip(W-ex,0,ex,H,OX+W,OY,ex,H,1,0);
+ strip(0,0,W,ey,OX,OY-ey,W,ey,0,1);strip(0,H-ey,W,ey,OX,OY+H,W,ey,0,1);
+ strip(0,0,ex,ey,OX-ex,OY-ey,ex,ey,1,1);strip(W-ex,0,ex,ey,OX+W,OY-ey,ex,ey,1,1);strip(0,H-ey,ex,ey,OX-ex,OY+H,ex,ey,1,1);strip(W-ex,H-ey,ex,ey,OX+W,OY+H,ex,ey,1,1);
+ bgExt=c}
+function fit(){const r=$('board').getBoundingClientRect();if(!r.width||!r.height)return;const s=Math.min(r.width/W,r.height/H);
+ WD=Math.max(W,r.width/s);HD=Math.max(H,r.height/s);OX=(WD-W)/2;OY=(HD-H)/2;
+ const f=$('fs');f.style.width=WD+'px';f.style.height=HD+'px';cv.style.width=WD+'px';cv.style.height=HD+'px';cv.width=Math.ceil(WD*2);cv.height=Math.ceil(HD*2);cx.setTransform(2,0,0,2,0,0);
+ $('tip').style.top=(250+OY)+'px';buildBg();
+ f.style.transform=`translate(-50%,-50%) scale(${s})`;
  const u=Math.max(.8,Math.min(1,s));for(const id of['hud','bExit','goal'])if($(id))$(id).style.zoom=u}
 new ResizeObserver(fit).observe($('board'));fit();
 ['gesturestart','gesturechange','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-function toStage(e){const r=$('fs').getBoundingClientRect(),s=r.width/W;return{x:(e.clientX-r.left)/s,y:(e.clientY-r.top)/s}}
+function toStage(e){const r=$('fs').getBoundingClientRect(),s=r.width/WD;return{x:(e.clientX-r.left)/s-OX,y:(e.clientY-r.top)/s-OY}}
 
 /* ---------- 장소 ---------- */
 const SURF=204,LX=196,TIP={x:196,y:92},HANDS={x:131,y:136},KID={x:62,y:60,w:77,h:150};
@@ -585,7 +602,7 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(_){}};
 /* ---------- 상태 ---------- */
 // st: home | idle(바늘 조절) | wait(입질 기다림) | bite(챔질 타이밍) | fight(릴 감기) | reveal | over
 let st='home',S=null,last=0;
-function newGame(){S={maxCombo:0,goalsFound:0,inked:0,combo:0,fever:0,goal:null,goalBonus:0,lastNotes:[],lastPts:0,dragY:null,sw:[],biter:null,hdir:1,hsp:150,stun:0,taps:[],rate:0,danger:0,t:60,score:0,hookY:SURF+40,hold:false,still:0,waitT:0,biteT:0,item:null,shadow:null,
+function newGame(){S={maxCombo:0,goalsFound:0,inked:0,combo:0,fever:0,goal:null,goalBonus:0,lastNotes:[],lastPts:0,dragY:null,sw:[],biter:null,hdir:1,hsp:150,stun:0,taps:[],rate:0,danger:0,t:120,score:0,hookY:SURF+40,hold:false,still:0,waitT:0,biteT:0,item:null,shadow:null,
  tension:0,over:0,reelAng:0,reelVel:0,fishY:0,struggle:0,strugT:2,catches:[],face:'wait',bob:0,dip:0,rod:0,shake:0,ripples:[],drops:[],tipMsg:'',tipT:0}}
 function tip(t,sec=1.6){const e=$('tip');e.textContent=t;e.classList.remove('off');clearTimeout(tip.to);tip.to=setTimeout(()=>e.classList.add('off'),sec*1000)}
 function hideTip(){clearTimeout(tip.to);$('tip').classList.add('off')}
@@ -630,9 +647,9 @@ function sil(it){ // 정체는 숨기고 모양만 보이는 그림자
  x.globalCompositeOperation='source-in';x.fillStyle='#04102e';x.fillRect(0,0,c.width,c.height);return silC[it.id]=c}
 function spawnSw(zone,force){const y0=ZY[zone][0]+Math.random()*(ZY[zone][1]-ZY[zone][0]);const it=force||pick(y0);const dir=Math.random()<.5?1:-1;
  const sp=(it.p>.4?45+it.p*40:18+Math.random()*12)*(.85+Math.random()*.3);
- S.sw.push({it,x:dir>0?-50:W+50,y:y0,dir,sp,ph:Math.random()*6,flee:0,cool:0})}
+ S.sw.push({it,x:dir>0?-OX-50:W+OX+50,y:y0,dir,sp,ph:Math.random()*6,flee:0,cool:0})}
 function moveSw(dt){for(const w of S.sw){const v=w.flee?w.sp*3.5:w.sp;w.x+=w.dir*v*dt;w.ph+=dt*3;if(w.cool>0)w.cool-=dt}
- S.sw=S.sw.filter(w=>w.x>-80&&w.x<W+80)}
+ S.sw=S.sw.filter(w=>w.x>-OX-80&&w.x<W+OX+80)}
 function touchSw(){ // 바늘 근처를 지나가면 물어요
  for(const w of S.sw){if(w.flee||w.cool>0)continue;const wy=w.y+Math.sin(w.ph)*4;if(Math.abs(w.x-LX)<14+sizeOf(w.it)*.3&&Math.abs(wy-S.hookY)<16+sizeOf(w.it)*.25){S.sw.splice(S.sw.indexOf(w),1);toBite(w);return}}}
 function toBite(w){S.item=w.it;S.biter=w;st='bite';S.biteT=.9;S.dip=1;S.face='surprise';sfx.bite();buzz(60);tip('지금! 위로 휙 올려요',1);
@@ -671,7 +688,7 @@ function closeReveal(){if(reveal.at&&performance.now()-reveal.at<350)return;clea
 function gameOver(){st='over';musicStop();sfx.end();$('hud').classList.add('off');hideTip();$('reveal').hidden=true;$('tabbar').classList.remove('off');
  const sc=S.score;$('oS').textContent=sc.toLocaleString();
  $('oKid').src=IMG.kid_surprise;
- $('oT').textContent=sc>=20000?'하수구의 전설!':sc>=10000?'낚시왕 등극!':sc>=4000?'제법인데?':sc>0?'다음엔 대어를!':'오늘은 꽝…';
+ $('oT').textContent=sc>=40000?'하수구의 전설!':sc>=20000?'낚시왕 등극!':sc>=8000?'제법인데?':sc>0?'다음엔 대어를!':'오늘은 꽝…';
  const n=S.catches.filter(i=>!i.j||i===S.goal).length;
  $('oSub').textContent=`${S.catches.length}개 낚았어요`+(S.maxCombo>=2?` · 최고 ${S.maxCombo}연속`:'')+(S.inked?` · 먹물 ${S.inked}번`:'');
  const best=S.catches.slice().sort((a,b)=>b.v-a.v)[0];
@@ -720,14 +737,14 @@ function step(dt){
 
 /* ---------- 그리기 ---------- */
 function draw(){
- cx.clearRect(0,0,W,H);
+ cx.setTransform(2,0,0,2,0,0);cx.clearRect(0,0,WD,HD);
  const sh=S&&S.shake>0?(Math.random()-.5)*6*S.shake:0;
- cx.save();cx.translate(sh,0);
- cx.drawImage(im.bg,0,0,W,H);
+ if(!bgExt)buildBg();if(bgExt)cx.drawImage(bgExt,sh,0,WD,HD);else cx.drawImage(im.bg,OX+sh,OY,W,H);
+ cx.save();cx.translate(OX+sh,OY);
  if(!S){cx.restore();return}
  // 깊이 구역 표시 (오른쪽 눈금)
  cx.font='13px Jua';cx.textAlign='right';
- for(let y=SURF+60;y<=MAXY;y+=60){cx.fillStyle='#ffffff33';cx.fillRect(W-14,y,8,2);cx.fillStyle='#ffffff66';cx.fillText(meters(y)+'m',W-18,y+5)}
+ for(let y=SURF+60;y<=MAXY;y+=60){cx.fillStyle='#ffffff33';cx.fillRect(W+OX-14,y,8,2);cx.fillStyle='#ffffff66';cx.fillText(meters(y)+'m',W+OX-18,y+5)}
  // 물고기 그림자
  const hit=st==='idle'&&S.stun<=0?nearSw():null;
  for(const w of S.sw){const wy=w.y+Math.sin(w.ph)*4;if(w===hit){cx.save();cx.strokeStyle='#ffe58a';cx.lineWidth=3;cx.globalAlpha=.7+.3*Math.sin(S.bob*20);cx.beginPath();cx.arc(w.x,wy,sizeOf(w.it)*.8,0,7);cx.stroke();cx.restore()}
@@ -767,7 +784,7 @@ function drawSil(it,x,y,dir,a,rare){const c=sil(it),z=c.width/2;cx.save();cx.glo
  if(rare){cx.save();cx.fillStyle='#ffe58a';cx.globalAlpha=.6+.4*Math.sin(S.bob*6+x);cx.font='16px sans-serif';cx.textAlign='center';cx.fillText('✦',x+sizeOf(it)*.7,y-sizeOf(it)*.5);cx.fillText('✦',x-sizeOf(it)*.6,y+sizeOf(it)*.4);cx.restore()}}
 function drawOcto(){if(!S||!S.octo)return;const t=S.octo.t;
  // 화면 아래에서 슈욱 올라와서 뽝뽝 쏘고 쏙 사라져요
- const e=t<.3?1-Math.pow(1-t/.3,3):t>1.4?Math.max(0,1-(t-1.4)/.3):1,x=W/2,y=H+90-e*230;
+ const e=t<.3?1-Math.pow(1-t/.3,3):t>1.4?Math.max(0,1-(t-1.4)/.3):1,x=W/2,y=H+OY+90-e*230;
  const burst=[.55,.95].find(a=>t>=a-.08&&t<a+.25),spray=burst!=null,g=spray?im.octo_spray:im.octo_angry;
  if(g&&g.complete&&g.naturalWidth){const w=spray?230:190,h=w*g.naturalHeight/g.naturalWidth,sq=spray?1+.1*Math.max(0,1-(t-burst)/.2):1;
   cx.save();cx.translate(x,y);if(spray)cx.rotate(-.6);cx.scale(sq,2-sq);cx.drawImage(g,-w/2,-h/2,w,h);cx.restore()}
@@ -899,7 +916,7 @@ $('bSnd').onclick=e=>{e.stopPropagation();audio();setSound(muted);if(muted)music
 {const EV=['pointerdown','touchend','click'];const first=()=>{audio();if(!ac)return;const go=()=>{if(!music&&st==='home')musicStart('home');EV.forEach(n=>removeEventListener(n,first,true))};if(ac.state==='running')go();else ac.resume().then(()=>{if(ac.state==='running')go()}).catch(()=>{})};EV.forEach(n=>addEventListener(n,first,true))}
 showMine();loadRank();setInterval(()=>{if(!$('vRank').hidden)loadRank()},15000);
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(S&&!window.__pz)step(dt);draw();requestAnimationFrame(loop)}
-im.bg.onload=()=>draw();$('hImg').src=IMG.cover;$('hImg').classList.add('hero');
+im.bg.onload=()=>{buildBg();draw()};$('hImg').src=IMG.cover;$('hImg').classList.add('hero');
 newGame();S.hookY=SURF+60;st='home';requestAnimationFrame(loop);
 }
 </script>
