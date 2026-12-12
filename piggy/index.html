@@ -73,6 +73,14 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .bubbles{z-index:1}
 @media(max-height:740px){.story{gap:12px!important}.opname{font-size:24px}.bubbles{gap:5px}.bubbles span{font-size:13px;padding:7px 11px}}
 </style>
+<script>/* 사람만 플레이: 자동 프로그램·AI 막기 */(()=>{const ua=navigator.userAgent||'';
+const auto=navigator.webdriver===true||/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|Cypress|bot\b|crawler|spider/i.test(ua);
+window.__isBot=auto;
+window.__aiNick=n=>{n=String(n||'');return /(?<![a-z])(ai|bot)(?![a-z])/i.test(n)||/gpt|claude|gemini|copilot|봇|클로드|제미나이|에이아이|챗지피티|지피티/i.test(n)};
+['pointerdown','pointerup','pointermove','touchstart','touchend','touchmove','mousedown','mouseup','click','keydown'].forEach(t=>document.addEventListener(t,e=>{if(!e.isTrusted&&!(e.target&&e.target.closest&&e.target.closest('a[download]'))){e.stopImmediatePropagation();e.preventDefault()}},{capture:true,passive:false}));
+if(auto)addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.id='botwall';d.innerHTML='<div><b>🤖</b><h2>사람만 플레이할 수 있어요</h2><p>자동 프로그램이나 AI로는 게임을 할 수 없어요.</p></div>';document.body.append(d)});
+})();</script>
+<style>#botwall{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#1d1a2ef2;color:#fff;text-align:center;font-family:Jua,sans-serif;padding:24px}#botwall b{font-size:64px;font-weight:400}#botwall h2{margin:10px 0 6px;font-size:28px;font-weight:400}#botwall p{margin:0;font-size:16px;opacity:.8}</style>
 </head>
 <body>
 <style>
@@ -844,7 +852,7 @@ function needNick(f){return ()=>{if(online&&!nickOk)askNick(f);else f()}}
 function randNick(){const a=['배고픈','졸린','수상한','느긋한','신난','엉뚱한','소심한','날쌘','하찮은','멍때리는','씩씩한','삐진','배부른','잠꼬대하는','딸꾹질하는','수줍은','당당한','허둥대는','뒤뚱뒤뚱','월요일의','퇴근한','지각한','간식훔친','심심한','억울한','진지한','우아한','투덜대는','콧노래부르는','폼잡는','기지개켜는','낮잠자는','춤추는','방방뛰는','눈치보는','몰래먹는','세상진지한','반짝이는','말랑한','동글동글','귀여운척하는','어리둥절한','전설의','왕초보','프로','동네','우주최강','꾸벅꾸벅','재채기하는','발그레한'],b=['돼지','저금통','꿀꿀이','아기돼지','동전','오백원','용돈','멧돼지','돼지코','저금통털이','동전수집가','용돈도둑','꿀꿀왕','통장','동전요정','작전대장'],p=x=>x[Math.floor(Math.random()*x.length)];let n='';for(let t=0;t<30;t++){n=p(a)+p(b);if(n.length<=10)break}n=n.slice(0,10);const d=Math.min(3,12-n.length);return n+String(Math.floor(Math.random()*9*10**(d-1))+10**(d-1))}
 let nickOk=!!nick;try{nickOk=nickOk||localStorage.getItem('piggy-nick-ok')==='1'}catch(_){}
 if(!nick){nick=randNick();try{localStorage.setItem('piggy-nick',nick)}catch(_){}}
-function nickGo(){const v=$('nick').value.trim().slice(0,12);if(!v){$('nick').focus();return}
+function nickGo(){const v=$('nick').value.trim().slice(0,12);if(!v){$('nick').focus();return}if(window.__aiNick&&__aiNick(v)){$('nickP').textContent='AI·봇이 들어간 이름은 쓸 수 없어요';$('nick').focus();return}
   nick=v;nickOk=true;try{localStorage.setItem('piggy-nick',nick);localStorage.setItem('piggy-nick-ok','1')}catch(_){}
   $('ovNick').hidden=true;$('nick').blur();updNick();showMine();const f=afterNick;afterNick=null;if(f)f();
 }
@@ -855,7 +863,7 @@ $('bNickX').onclick=()=>{$('ovNick').hidden=true;afterNick=null};
 $('bDice').onclick=()=>{$('nick').value=randNick()};
 updNick();
 async function autoSend(){
-  const el=$('rankSt');el.onclick=null;
+  const el=$('rankSt');el.onclick=null;if(window.__isBot||(window.__aiNick&&__aiNick(nick))){el.hidden=false;el.className='rankst';el.textContent='AI·봇 이름으로는 랭킹에 올릴 수 없어요';return}
   if(!online||lastWon<=0||!nick){el.hidden=true;return}
   el.hidden=false;el.className='rankst';el.textContent='🏆 랭킹에 자동 등록 중…';
   try{const r=await fetch(API,{method:'POST',headers:{...HDR,Prefer:'return=minimal'},body:JSON.stringify({nick,score:lastWon})});if(!r.ok)throw 0;
@@ -900,7 +908,7 @@ function renderRank(){
 }
 async function loadRank(){
   try{const r=await fetch(API+'?select=nick,score&order=score.desc&limit=300',{headers:HDR});if(!r.ok)throw 0;
-    const seen=new Set();rows=[];for(const x of await r.json()){const k=String(x.nick).trim().toLowerCase();if(seen.has(k))continue;seen.add(k);rows.push({nick:String(x.nick),score:Math.max(0,Math.floor(+x.score||0))});if(rows.length>=20)break}
+    const seen=new Set();rows=[];for(const x of await r.json()){const k=String(x.nick).trim().toLowerCase();if(seen.has(k)||(window.__aiNick&&__aiNick(x.nick)))continue;seen.add(k);rows.push({nick:String(x.nick),score:Math.max(0,Math.floor(+x.score||0))});if(rows.length>=20)break}
     renderRank();showMine();$('rNote').textContent='닉네임마다 최고 기록 하나만 보여요.'}
   catch(_){$('rNote').textContent='랭킹을 불러오지 못했어요. 잠시 후 다시 확인해 보세요.'}
 }
