@@ -380,7 +380,7 @@ addEventListener('DOMContentLoaded',()=>{
       <div class="tools" id="tools"></div>
       <div id="fx"><div id="hand"></div></div>
     </div>
-    <div class="combo" id="combo"></div><div class="banner" id="banner"></div><div class="hud off" id="hud"><div class="pill" id="pT"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff"/><path d="M12 9v4.2l2.6 1.6M9.5 3.5h5"/></svg></i><span id="hT">90초</span></div><div class="pill"><i class="r"><svg viewBox="0 0 24 24" fill="none" stroke="#7a3a14" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#fff"/><path d="M9 9.5l1.5 5 1.5-4 1.5 4 1.5-5M8.5 12h7" stroke-linecap="round"/></svg></i><span id="hM">0원</span></div></div>
+    <div class="combo" id="combo"></div><div class="banner" id="banner"></div><div class="hud off" id="hud"><div class="pill" id="pT"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="#fff"/><path d="M12 9v4.2l2.6 1.6M9.5 3.5h5"/></svg></i><span id="hT">120초</span></div><div class="pill"><i class="r"><svg viewBox="0 0 24 24" fill="none" stroke="#7a3a14" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="#fff"/><path d="M9 9.5l1.5 5 1.5-4 1.5 4 1.5-5M8.5 12h7" stroke-linecap="round"/></svg></i><span id="hM">0원</span></div></div>
     <button class="snd low exitb" id="bExit" type="button" aria-label="게임 그만하기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#6b3e08" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
     <div class="ov dim" id="ovQuit" hidden><div class="pop quitpop"><h2>그만할까요?</h2><p>지금 판은 기록되지 않아요</p><div class="row2"><button class="btn sub" id="bQuitNo" type="button">계속하기</button><button class="btn" id="bQuitYes" type="button">나가기</button></div></div></div>
     <button class="snd" id="bSnd" aria-label="소리 켜기/끄기" aria-pressed="false"></button>
@@ -447,7 +447,7 @@ const EVT={
  rush:{who:'rider',tag:'급해요!',col:'#3b7fe0',msg:'🛵 급한 배달! 빨리 주면 2배',mul:2},
  star:{who:'unigirl',tag:'인플루언서',col:'#ff5aa0',msg:'📸 인플루언서 등장!',mul:1}};
 const CAV=[[93.0, 90.8], [188.3, 90.8], [285.5, 90.8], [93.0, 160.5], [188.3, 160.5], [285.5, 160.5]];                      // 틀 구멍 6개의 가운데 좌표
-const DAY=90;                           // 하루 90초
+const DAY=120;                           // 하루 120초
 const bakeT=()=>5.5-1.6*Math.min(1,S.t/DAY); // 한 면이 금빛이 되는 시간: 5.5초 → 마감 무렵 3.9초
 const OK=[0.7,1.45], PERF=[0.85,1.2];   // 팔 수 있는 범위, 완벽한 범위
 const SPOTS=[2,132,262];
@@ -558,7 +558,7 @@ function slotXY(i){return[6+CAV[i][0],428+CAV[i][1]-20]}
 /* ---------- 굽기 ---------- */
 function newDay(){const seed=Math.floor(Math.random()*3);S={evSeed:seed,t:0,money:0,tray:[0,0,0],slots:Array.from({length:6},()=>({st:'empty'})),q:[],tt:[[],[],[]],cold:0,next:1.5,
  sold:0,perfect:0,ruined:0,trashed:0,missed:0,served:0,run:true,combo:0,maxCombo:0,fever:0,buzz:0,rushShown:0,
- evQ:[22,46,68].map((t,i,a)=>({t:t+Math.random()*4,type:['vip','rush','star'].sort(()=>Math.random()-.5)[i]}))};S.evQ.forEach((e,i)=>{e.type=['vip','rush','star'][(i+S.evSeed)%3]});comboUI()}
+ evQ:[26,58,90].map((t,i,a)=>({t:t+Math.random()*4,type:['vip','rush','star'].sort(()=>Math.random()-.5)[i]}))};S.evQ.forEach((e,i)=>{e.type=['vip','rush','star'][(i+S.evSeed)%3]});comboUI()}
 /* ---------- 콤보 · 피버 ---------- */
 function addCombo(x,y){S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);
  if(S.combo>=2){const bonus=20*Math.min(S.combo,10);S.money+=bonus;
