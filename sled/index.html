@@ -799,5 +799,6 @@ function tick(){try{const iv=window.__invT||0,h=document.getElementById('hud'),o
  
  g.hidden=!on;if(on){f.style.width=Math.min(100,iv/330*100)+'%';n.textContent=(iv/60).toFixed(1)+'초';g.classList.toggle('end',iv<90)}}catch(_){}
  requestAnimationFrame(tick)}requestAnimationFrame(tick)})();</script>
+<script>/* 제목 양옆 여백 지키기: 화면이 좁으면 제목 글자를 줄여요 */(function(){function f(){var l=document.querySelector('.logo');if(!l)return;l.style.removeProperty('font-size');var bd=l.closest('.board')||document.documentElement,w=bd.clientWidth-104,s=l.scrollWidth;if(w>0&&s>w)l.style.setProperty('font-size',(parseFloat(getComputedStyle(l).fontSize)*w/s).toFixed(1)+'px','important')}addEventListener('resize',f);addEventListener('load',f);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);f()})();</script>
 </body>
 </html>

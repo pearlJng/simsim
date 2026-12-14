@@ -992,5 +992,6 @@ ex.onclick=e=>{e.stopPropagation();window.__pz=1;q.hidden=false};
 q.addEventListener('pointerdown',e=>e.stopPropagation());
 $('bQuitNo').onclick=()=>{q.hidden=true;window.__pz=0};
 $('bQuitYes').onclick=()=>{q.hidden=true;window.__pz=0;(window.__goHome||goHome)()};})();</script>
+<script>/* 제목 양옆 여백 지키기: 화면이 좁으면 제목 글자를 줄여요 */(function(){function f(){var l=document.querySelector('.logo');if(!l)return;l.style.removeProperty('font-size');var bd=l.closest('.board')||document.documentElement,w=bd.clientWidth-104,s=l.scrollWidth;if(w>0&&s>w)l.style.setProperty('font-size',(parseFloat(getComputedStyle(l).fontSize)*w/s).toFixed(1)+'px','important')}addEventListener('resize',f);addEventListener('load',f);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);f()})();</script>
 </body>
 </html>
