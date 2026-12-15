@@ -825,6 +825,17 @@ window.arcStars=function(id,n){n=Math.max(0,Math.min(3,n|0));
  let m=document.getElementById('oStarsMsg');if(m)m.remove();
  if(n>=1&&best<1&&NEXT[id]){m=document.createElement('p');m.id='oStarsMsg';m.className='oStarsMsg';m.textContent='🔓 「'+NEXT[id]+'」 게임이 열렸어요!';row.after(m)}
 };
+;(function(){const ID='sled';const R={monkey:{t:[100,200,280],u:'cm'},pig:{t:[1000,10000,30000],u:'원',x:'히든 스테이지를 깨면 바로 별 3개!'},sled:{t:[400,1000,2000],u:'점'},bung:{t:[12000,30000,60000],u:'원'},ddong:{t:[3000,7000,12000],u:'점',x:'히든 클리어하면 바로 별 3개!'},fish:{t:[8000,20000,40000],u:'점'}}[ID];if(!R)return;
+const f=v=>(R.u!=='cm'&&v>=10000?(v/10000)+'만':v.toLocaleString())+R.u;
+const P='M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z';
+const st=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P}" fill="${on?'#ffcc2e':'#e6dcc8'}" stroke="${on?'#e09a00':'#c9b893'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const css=document.createElement('style');css.textContent='.srule{display:flex;flex-direction:column;align-items:center;gap:5px;margin:14px auto 0;font-family:Jua,sans-serif;white-space:nowrap}.srule .srR{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 3px 0 #0000001a;font-size:14px;line-height:1.2;color:#b3a48c}.srule .srT{color:#8a7458}.srule .srR>span{display:inline-flex;align-items:center;gap:3px}.srule .srR>span>i{display:inline-flex}.srule svg{width:13px;height:13px;margin-right:-1px}.srule .on{color:#6b4a2a}.srule small{font-size:12px;color:#8a7458;background:#fff8e2;border-radius:999px;padding:3px 10px}.pop .srule{margin:6px auto 8px}.pop .srule .srR{box-shadow:none;background:#fbf6ea}';document.head.appendChild(css);
+const html=(n,cls)=>`<div class="srule ${cls}"><div class="srR"><span class="srT">별 기준</span>${R.t.map((v,i)=>`<span class="${i<n?'on':''}"><i>${st(i<n).repeat(i+1)}</i>${f(v)}</span>`).join('')}</div>${R.x?`<small>${R.x}</small>`:''}</div>`;
+const best=()=>{try{return +localStorage.getItem('arcade-stars-'+ID)||0}catch(_){return 0}};
+const home=()=>{const tip=document.querySelector('#ovStart .tip');if(!tip)return;let o=document.getElementById('srHome');const d=document.createElement('div');d.innerHTML=html(best(),'');d.firstChild.id='srHome';o?o.replaceWith(d.firstChild):tip.after(d.firstChild)};
+home();const A=window.arcStars;window.arcStars=function(id,n){A&&A(id,n);home();const r=document.getElementById('oStars');if(!r)return;let o=document.getElementById('srOver');if(o)o.remove();const d=document.createElement('div');d.innerHTML=html(Math.max(0,Math.min(3,n|0)),'');d.firstChild.id='srOver';(document.getElementById('oStarsMsg')||r).after(d.firstChild)};
+})();
+
 </script>
 </body>
 </html>
