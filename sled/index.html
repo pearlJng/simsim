@@ -568,14 +568,14 @@ setInterval(()=>{if(st!=='play')return;if(keys.ArrowLeft)kid.tx-=9;if(keys.Arrow
 function drawBg(){
   const g=ctx.createLinearGradient(0,0,0,LH);g.addColorStop(0,'#fff3ea');g.addColorStop(0.35,'#f7fbff');g.addColorStop(1,'#eaf3fd');ctx.fillStyle=g;ctx.fillRect(-10,-10,LW+20,LH+20);
   // 눈밭 결
-  ctx.fillStyle='#dfeaf6';const off=wy%140;
-  for(let y=-off;y<LH+140;y+=140){const k=Math.floor((y+wy)/140);for(let i=0;i<3;i++){const x=((k*97+i*131)%LW+LW)%LW;ctx.globalAlpha=0.55;ctx.beginPath();ctx.ellipse(x,y+i*46,38+(k*7+i*13)%30,5,0,0,7);ctx.fill()}}
+  ctx.fillStyle='#dfeaf6';const k0=Math.floor(wy/140);
+  for(let k=k0;k*140-wy<LH+140;k++){const y=k*140-wy;for(let i=0;i<3;i++){const x=((k*97+i*131)%LW+LW)%LW;ctx.globalAlpha=0.55;ctx.beginPath();ctx.ellipse(x,y+i*46,38+(k*7+i*13)%30,5,0,0,7);ctx.fill()}}
   ctx.globalAlpha=1;
   // 썰매 자국
   if(trail.length>1){ctx.strokeStyle='#cddbec';ctx.lineWidth=4;ctx.lineCap='round';for(const s of[-14,14]){ctx.beginPath();trail.forEach((p,i)=>{const yy=p.y-wy;i?ctx.lineTo(p.x+s,yy):ctx.moveTo(p.x+s,yy)});ctx.stroke()}}
 }
-function drawSides(){const step=150,off=wy%step;
-  for(let y=-off-60;y<LH+150;y+=step){const k=Math.floor((y+wy+60)/step);
+function drawSides(){const step=150,k0=Math.floor(wy/step);
+  for(let k=k0;k*step-wy-60<LH+150;k++){const y=k*step-wy-60;
     dimg('tree',-6+(k%3)*6,y+((k*37)%50),64,0.5,1);dimg('tree',LW+6-(k%2)*8,y+75+((k*53)%40),58,0.5,1)}}
 function drawPeel(x,y,rot,got){ctx.save();ctx.translate(x,y);ctx.scale(1.35,0.95);ctx.rotate(rot+(got?t*0.2:0));if(got)ctx.globalAlpha=0.6;
   ctx.fillStyle='#9fb6d233';ctx.beginPath();ctx.ellipse(0,5,26,20,0,0,7);ctx.fill();
@@ -632,7 +632,7 @@ function draw(){
   if(st==='play'&&dist<25&&!drag){const k=(t%80)/80;ctx.globalAlpha=0.9;ctx.font='17px Jua, sans-serif';ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.strokeText('← 화면을 좌우로 끌어요 →',LW/2,LH*0.72);ctx.fillStyle='#8a3a24';ctx.fillText('← 화면을 좌우로 끌어요 →',LW/2,LH*0.72);
     ctx.fillStyle='#ffffffcc';ctx.beginPath();ctx.arc(LW/2+Math.sin(k*6.28)*60,LH*0.78,13,0,7);ctx.fill();ctx.globalAlpha=1}
 }
-let accT=0;function loop(now){let dt=now-last;last=now;if(!(dt>0)||dt>100)dt=16.7;accT+=dt;let n=0;while(accT>=14&&n<4){update();accT-=16.667;n++}if(n>=4)accT=0;if(n)draw();requestAnimationFrame(loop)}
+let accT=0;function loop(now){let dt=now-last;last=now;if(!(dt>0)||dt>100)dt=16.7;accT+=dt;let n=0;while(accT>=13&&n<4){update();accT=Math.max(0,accT-16.667);n++}if(n>=4)accT=0;if(n)draw();requestAnimationFrame(loop)}
 reset();const ro=new ResizeObserver(fit);ro.observe(board);fit();requestAnimationFrame(loop);
 
 // ---------- 화면 전환 ----------
