@@ -189,7 +189,7 @@ a{color:inherit;text-decoration:none}
 .vt button{display:flex;align-items:center;gap:4px;height:30px;padding:0 11px;border:0;border-radius:999px;background:none;font:14px Jua,sans-serif;color:#8e9bb0;cursor:pointer}
 .vt button svg{width:16px;height:16px}
 .vt button.on{background:#5d9bd0;color:#fff}
-#list{padding-top:64px}
+#list{padding-top:84px}
 .grid[hidden]{display:none!important}
 #list .st svg{width:16px;height:16px}.starBox small{display:block;font:13px/1 Jua,sans-serif;color:#8e9bb0;margin-top:3px}
 .map .paint{position:absolute;left:50%;top:0;width:600px;margin-left:-300px;pointer-events:none;z-index:0}
@@ -366,13 +366,13 @@ function monkEgg(i,el){if(i==null)return false;const now=Date.now();if(now-eggT>
     setTimeout(()=>{f.remove();const b=sb.querySelector('b');if(b){b.textContent=+b.textContent+1}sb.classList.remove('pop');void sb.offsetWidth;sb.classList.add('pop')},900)}
   return true}
 const DECO=[
- {g:'monkey',src:MONKS.cheer,dx:64,dy:-28,w:85,h:92,back:1,monk:1,cls:'cheer',egg:0},
+ {g:'monkey',src:MONKS.cheer,dx:64,dy:-28,w:85,h:92,back:1,monk:1,cls:'cheer',egg:0,out:1},
  {g:'fish',src:MONKS.perch,dx:69,dy:-28,w:92,h:103,back:1,monk:1,egg:1},
  {k:N-1,src:MONKS.sleep,dx:79,dy:-14,w:85,h:65,back:1,monk:1,egg:2}];
 const paint=map.querySelector('.paint');
 DECO.forEach(d=>{const i=d.k!=null?d.k:games.findIndex(g=>g.id===d.g);if(i<0||!lvl[i]||!d.src)return;const L=lvl[i];
   const e=document.createElement('div');e.className='deco'+(d.monk?' monk':'')+(d.cls?' '+d.cls:'');e.style.animationDelay=(-rnd()*3)+'s';
-  e.style.cssText+=`left:calc(50% + ${L.x-Math.sign(L.x||1)*d.dx-d.w/2}px);top:${L.y+d.dy-d.h/2}px;width:${d.w}px;height:${d.h}px;`;
+  e.style.cssText+=`left:calc(50% + ${L.x+(d.out?1:-1)*Math.sign(L.x||1)*d.dx-d.w/2}px);top:${L.y+d.dy-d.h/2}px;width:${d.w}px;height:${d.h}px;`;
   e.innerHTML=`<img alt="" src="${d.src}"${d.r?` style="transform:rotate(${d.r}deg)"`:''}>`;
   if(d.monk)e.onclick=()=>{e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop');if(!monkEgg(d.egg,e))toast(['우끼끼!','바나나 맛있다~','같이 놀자!','별 모으러 가자!'][Math.floor(Math.random()*4)])};
   if(d.back)paint.after(e);else{e.style.zIndex=9999;layer.append(e)}});
