@@ -202,7 +202,6 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
     <h2>내 전적</h2>
     <div class="card me" id="recMe"></div>
     <div class="card"><h3>대결 상대</h3><ul class="ops" id="recOps"></ul></div>
-    <div class="card"><h3>칭호</h3><ul class="lad" id="recLad"></ul></div>
   </section>
   <nav class="tabbar" id="tabbar" role="tablist">
     <button role="tab" aria-selected="true" data-v="play" type="button"><b><svg viewBox="0 0 24 24" fill="none" stroke="#5a3a6a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="6" width="14" height="8" rx="2.5" fill="#8bd450"/><path d="M4 14h16v3H4z" fill="#6cb23a"/><path d="M7 17v3M17 17v3"/><path d="M9 3.5l1 2M15 3.5l-1 2M12 2.8v2.4" stroke="#ffc93c" stroke-width="2"/></svg></b>플레이</button>
@@ -241,8 +240,7 @@ function recHome(){const W=REC.w,L=REC.l,tot=W+L,cur=titleOf(W),nx=TITLES.find(t
    (nx?`<div class="bar"><i style="width:${Math.round((W-pv)/(nx[0]-pv)*100)}%"></i></div>`:'')+
    `<div class="stats"><div class="w"><b>${W}</b>승</div><div><b>${L}</b>패</div><div><b>${tot?Math.round(W/tot*100):0}%</b>승률</div><div><b>${REC.best}</b>최고 연승</div></div>`;
   const vs=Object.values(REC.vs).sort((a,b)=>(b.w+b.l)-(a.w+a.l));
-  $('recOps').innerHTML=vs.length?vs.map(v=>`<li><span class="nm">${esc(v.nick)}</span>${v.w>v.l?'<span class="tag">우세</span>':v.w<v.l?'<span class="tag lo">열세</span>':''}<span class="wl"><em>${v.w}승</em> ${v.l}패</span></li>`).join(''):'<li class="empty">아직 대결한 친구가 없어요. 친구를 불러봐요!</li>';
-  $('recLad').innerHTML=TITLES.map(t=>`<li class="${W>=t[0]?'got':''}${t[1]===cur?' now':''}"><span>${W>=t[0]?'🏅 ':''}${t[1]}</span><small>${t[0]}승</small></li>`).join('')}
+  $('recOps').innerHTML=vs.length?vs.map(v=>`<li><span class="nm">${esc(v.nick)}</span>${v.w>v.l?'<span class="tag">우세</span>':v.w<v.l?'<span class="tag lo">열세</span>':''}<span class="wl"><em>${v.w}승</em> ${v.l}패</span></li>`).join(''):'<li class="empty">아직 대결한 친구가 없어요. 친구를 불러봐요!</li>';}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function saveMatch(win,op){const before=titleOf(REC.w);if(win){REC.w++;REC.run++;REC.best=Math.max(REC.best,REC.run)}else{REC.l++;REC.run=0}
   if(op&&op.uid){const v=REC.vs[op.uid]||{nick:op.nick,w:0,l:0};v.nick=op.nick||v.nick;win?v.w++:v.l++;REC.vs[op.uid]=v}
@@ -264,7 +262,7 @@ const S={ding:()=>{tone(988,.5,'triangle',.25);tone(784,.7,'triangle',.25,.28)},
 function fit(){const sc=$('screen'),W=sc.clientWidth,H=sc.clientHeight,k=Math.max(W/941,H/1672);$('scene').style.transform=`translate(-50%,-50%) scale(${k})`}
 addEventListener('resize',fit);fit();
 // 원숭이 위치(장면 좌표): 나는 왼쪽 아래, 상대는 오른쪽 아래(좌우 반전)
-const POS={me:{x:285,b:1300,w:250},op:{x:656,b:1300,w:250},seat:{x:470,b:1098,w:250}};
+const POS={me:{x:285,b:1300,w:250},op:{x:656,b:1300,w:250},seat:{x:470,b:1060,w:262}};
 function place(el,who,pose,char){const p=POS[who];el.src=IMG[char][pose];const w=pose==='cry'?p.w*.86:pose==='dive'?p.w*1.05:p.w;
   el.style.width=w+'px';el.style.left=(p.x-w/2)+'px';el.style.top='auto';el.style.bottom=(1672-p.b)+'px';el.style.transition='none';el.classList.toggle('flip',who==='op');el.style.transform=who==='op'?'scaleX(-1)':'none'}
 const myChar=()=>ROLE==='A'?'a':'b',opChar=()=>ROLE==='A'?'b':'a';
