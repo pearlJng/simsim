@@ -264,7 +264,7 @@ addEventListener('resize',fit);fit();
 // 원숭이 위치(장면 좌표): 나는 왼쪽 아래, 상대는 오른쪽 아래(좌우 반전)
 const POS={me:{x:285,b:1300,w:250},op:{x:656,b:1300,w:250},seat:{x:470,b:1060,w:262}};
 function place(el,who,pose,char){const p=POS[who];el.src=IMG[char][pose];const w=pose==='cry'?p.w*1.25:pose==='dive'?p.w*1.05:p.w;
-  el.style.width=w+'px';el.style.left=(p.x-w/2)+'px';el.style.top='auto';el.style.bottom=(1672-p.b)+'px';el.style.transition='none';el.classList.toggle('flip',who==='op');el.style.transform=who==='op'?'scaleX(-1)':'none'}
+  el.style.width=w+'px';el.style.left=(p.x-w/2)+'px';el.style.top='auto';el.style.bottom=(1672-p.b+(pose==='cry'?70:0))+'px';el.style.transition='none';el.classList.toggle('flip',who==='op');el.style.transform=who==='op'?'scaleX(-1)':'none'}
 const myChar=()=>ROLE==='A'?'a':'b',opChar=()=>ROLE==='A'?'b':'a';
 function idle(){place($('pA'),'me','ready',myChar());place($('pB'),'op','ready',opChar());$('hMe').src=IMG[myChar()].ready;$('hOp').src=IMG[opChar()].ready}
 // 이긴 쪽은 자리로 몸을 날리고, 진 쪽은 손잡이 잡고 울어요
