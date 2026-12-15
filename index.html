@@ -366,7 +366,7 @@ function monkEgg(i,el){if(i==null)return false;const now=Date.now();if(now-eggT>
     setTimeout(()=>{f.remove();const b=sb.querySelector('b');if(b){b.textContent=+b.textContent+1}sb.classList.remove('pop');void sb.offsetWidth;sb.classList.add('pop')},900)}
   return true}
 const DECO=[
- {g:'monkey',src:MONKS.cheer,dx:64,dy:-28,w:85,h:92,back:1,monk:1,cls:'cheer',egg:0,out:1},
+ {g:'monkey',src:MONKS.cheer,dx:64,dy:-36,w:85,h:92,back:1,monk:1,cls:'cheer',egg:0,out:1},
  {g:'fish',src:MONKS.perch,dx:69,dy:-28,w:92,h:103,back:1,monk:1,egg:1},
  {k:N-1,src:MONKS.sleep,dx:79,dy:-14,w:85,h:65,back:1,monk:1,egg:2}];
 const paint=map.querySelector('.paint');
