@@ -381,7 +381,7 @@ try{localStorage.removeItem('simsim-bot')}catch(_){} // 예전 방식의 하루 
 // 1) 확실한 자동 프로그램(조종용 브라우저)은 바로 막아요
 const auto=navigator.webdriver===true||/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|Cypress|bot\b|crawler|spider/i.test(ua);
 window.__isBot=auto;
-window.__aiNick=n=>{n=String(n||'');return /(?<![a-z])(ai|bot)(?![a-z])/i.test(n)||/gpt|claude|gemini|copilot|봇|클로드|제미나이|에이아이|챗지피티|지피티/i.test(n)};
+window.__aiNick=n=>{n=String(n||'');return /(?<![a-z])(ai|bot)(?![a-z])/i.test(n)||/gpt|claude|gemini|copilot|봇|클로드|제미나이|에이아이|챗지피티|지피티/i.test(n)};__badNick=n=>{n=String(n||'').toLowerCase().normalize('NFC');const ko=n.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ]/g,''),en=n.replace(/[0@4]/g,m=>({0:'o','@':'a',4:'a'})[m]).replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[5$]/g,'s').replace(/[^a-z]/g,'');return /시발|씨발|씨바|씨빨|시빨|씨팔|씨펄|씨벌|시벌|쉬발|쓰발|십발|십팔|씹|ㅅㅂ|ㅆㅂ|ㅅㅍ|ㅆㅍ|ㅂㅅ|ㅄ|병신|븅신|빙신|등신|좆|ㅈㄹ|지랄|존나|좃나|ㅈㄴ|개새|개색|개쌔|개세끼|개놈|개년|새끼|색기|쌔끼|섹스|보지|자지|니미|니애미|느금|느그애미|애미|애비|엠창|미친놈|미친년|미친새|ㅁㅊ|또라이|썅|쌍놈|쌍년|걸레|창녀|창놈|화냥|한남충|김치녀|된장녀|맘충|틀딱|급식충|일베|홍어|짱깨|쪽바리|깜둥|흑형|장애새|애자|엿먹|닥쳐|뒤져|뒤질|자살|빠큐|퍽유|강간|성폭|야동|변태|딸딸|포르노/.test(ko)||/fuck|fuk|fck|shit|bitch|btch|asshole|dick|pussy|cunt|nigg|fag|retard|slut|whore|porn|penis|vagina|bastard|sex|rape|nazi|hitler/.test(en)};
 const wall=()=>{if(document.getElementById('botwall'))return;const d=document.createElement('div');d.id='botwall';d.innerHTML='<div><b>🤖</b><h2>사람만 플레이할 수 있어요</h2><p>자동 프로그램이나 AI로는 게임을 할 수 없어요.</p></div>';(document.body||document.documentElement).append(d)};
 // 2) 의심되면 막지 않고 '사람 확인' 테스트를 보여줘요
 let passed=false,checking=false,strikes=0;
@@ -840,7 +840,7 @@ let nickOk=!!nick;try{nickOk=nickOk||localStorage.getItem('ddong-nick-ok')==='1'
 if(!nick){nick=randNick();try{localStorage.setItem('ddong-nick',nick)}catch(_){}}
 let afterNick=null;
 function askNick(then){afterNick=then;$('nick').value=nick;$('nickP').textContent=nickOk?'이 이름으로 랭킹에 자동 등록돼요':'주사위로 다시 뽑거나 직접 고칠 수 있어요';$('ovNick').hidden=false}
-function nickGo(){const v=$('nick').value.trim().slice(0,12);if(!v){$('nick').focus();return}if(window.__aiNick&&__aiNick(v)){$('nickP').textContent='AI·봇이 들어간 이름은 쓸 수 없어요';$('nick').focus();return}
+function nickGo(){const v=$('nick').value.trim().slice(0,12);if(!v){$('nick').focus();return}if(window.__aiNick&&__aiNick(v)){$('nickP').textContent='AI·봇이 들어간 이름은 쓸 수 없어요';$('nick').focus();return}if(window.__badNick&&__badNick(v)){$('nickP').textContent='쓸 수 없는 말이 들어간 이름이에요';$('nick').focus();return}
  nick=v;nickOk=true;try{localStorage.setItem('ddong-nick',nick);localStorage.setItem('ddong-nick-ok','1')}catch(_){}
  $('ovNick').hidden=true;$('nick').blur();const f=afterNick;afterNick=null;if(f)f()}
 $('nickForm').addEventListener('submit',e=>{e.preventDefault();nickGo()});$('bSend').onclick=nickGo;
@@ -848,7 +848,7 @@ $('nick').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.p
 $('bNickX').onclick=()=>{$('ovNick').hidden=true;afterNick=null};
 $('bDice').onclick=()=>{$('nick').value=randNick()};
 async function autoSend(){
- const el=$('rankSt');el.onclick=null;{const why=(window.__rankBlock&&__rankBlock())||(window.__aiNick&&__aiNick(nick)?'AI·봇 이름으로는 랭킹에 올릴 수 없어요':'');if(why){el.hidden=false;el.className='rankst';el.textContent=why;return}}
+ const el=$('rankSt');el.onclick=null;{const why=(window.__rankBlock&&__rankBlock())||(window.__aiNick&&__aiNick(nick)?'AI·봇 이름으로는 랭킹에 올릴 수 없어요':window.__badNick&&__badNick(nick)?'이 이름으로는 랭킹에 올릴 수 없어요':'');if(why){el.hidden=false;el.className='rankst';el.textContent=why;return}}
  if(lastWon<=0||!nick){el.hidden=true;return}
  el.hidden=false;el.className='rankst';el.textContent='랭킹에 자동 등록 중…';
  try{const r=await fetch(API,{method:'POST',headers:{...HDR,Prefer:'return=minimal'},body:JSON.stringify({nick,score:lastWon})});if(!r.ok)throw 0;
@@ -891,7 +891,7 @@ function renderRank(){
 }
 async function loadRank(){
  try{const r=await fetch(API+'?select=nick,score&order=score.desc&limit=300',{headers:HDR});if(!r.ok)throw 0;
-  const seen=new Set();rows=[];for(const x of await r.json()){const k=String(x.nick).trim().toLowerCase();if(seen.has(k)||(window.__aiNick&&__aiNick(x.nick)))continue;seen.add(k);rows.push({nick:String(x.nick),score:Math.max(0,Math.floor(+x.score||0))});if(rows.length>=20)break}
+  const seen=new Set();rows=[];for(const x of await r.json()){const k=String(x.nick).trim().toLowerCase();if(seen.has(k)||(window.__aiNick&&__aiNick(x.nick))||(window.__badNick&&__badNick(x.nick)))continue;seen.add(k);rows.push({nick:String(x.nick),score:Math.max(0,Math.floor(+x.score||0))});if(rows.length>=20)break}
   renderRank();$('rNote').textContent='닉네임마다 최고 기록 하나만 보여요.'}
  catch(_){$('rNote').textContent='랭킹을 불러오지 못했어요. 잠시 후 다시 확인해 보세요'}}
 function showTab(v){for(const b of $('tabbar').children)b.setAttribute('aria-selected',b.dataset.v===v);$('vRank').hidden=v!=='rank';$('bSnd').hidden=v!=='play'||!$('ovOver').hidden;if(v==='rank')loadRank()}
