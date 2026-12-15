@@ -883,7 +883,7 @@ async function gameOver(){
   preWon=won;if(caught)won=Math.floor(won/2/10)*10;
   $('oKid').src=sprite(failSneak||walCaught?'kid_busted':caught?'kid_sad':won>0?'kid_win':'kid_sad');
   $('oW').textContent=won.toLocaleString();$('ovOver').hidden=false;
-  $('oT').textContent=hidCleared?'전설의 용돈 도둑!':walCaught?'아빠한테 딱 걸렸다!':walWon?'지갑까지 털었다!':failSneak?'작전 실패…':caught?'엄마한테 딱 걸렸다!':won>=30000?'완벽 범죄! 저금통 거덜':won>=10000?'완벽 범죄! 탈탈 털었다':won>0?'완벽 범죄… 용돈 정도':'한 푼도 못 털었다';
+  $('oT').textContent=hidCleared?'전설의 용돈 도둑!':walCaught?'아빠한테 딱 걸렸다!':walWon?'지갑까지 털었다!':failSneak?'작전 실패…':caught?'엄마한테 딱 걸렸다!':won>=30000?'완벽 범죄! 저금통 거덜':won>=10000?'완벽 범죄! 탈탈 털었다':won>0?'완벽 범죄… 용돈 정도':'한 푼도 못 털었다';arcStars('pig',failSneak?0:hidCleared?3:won>=30000?3:won>=10000?2:won>=1000?1:0);
   $('oSub').textContent=walCaught?(walLost?'아빠한테 걸려서 지갑 돈 '+walLost.toLocaleString()+'원 압수!':'아빠한테 걸려서 지갑은 못 털었다…'):walWon?'히든 스테이지: 아빠 지갑에서 '+walWon.toLocaleString()+'원 슬쩍!':failSneak?'방에 들어가지도 못했다 😇':caught?'털었던 '+preWon.toLocaleString()+'원 중 절반 압수…':'엄마는 아무것도 모른다 🤫';
   const items=[['c500','500원'],['c100','100원'],['c50','50원'],['c10','10원'],['b1000','천원'],['b5000','오천원'],['b10000','만원'],['bstack','돈뭉치'],['junk','잡동사니']];
   $('loot').innerHTML=items.map(([k,n])=>`<div>${k==='junk'?'<i class="jk">🧷</i>':`<img src="${sprite(k)}" alt="">`}<b>${cnt[k]||0}</b>${n}</div>`).join('');
@@ -1013,5 +1013,29 @@ q.addEventListener('pointerdown',e=>e.stopPropagation());
 $('bQuitNo').onclick=()=>{q.hidden=true;window.__pz=0};
 $('bQuitYes').onclick=()=>{q.hidden=true;window.__pz=0;(window.__goHome||goHome)()};})();</script>
 <script>/* 제목 양옆 여백 지키기: 화면이 좁으면 제목 글자를 줄여요 */(function(){function f(){var l=document.querySelector('.logo');if(!l)return;l.style.removeProperty('font-size');var bd=l.closest('.board')||document.documentElement,w=bd.clientWidth-104,s=l.scrollWidth;if(w>0&&s>w)l.style.setProperty('font-size',(parseFloat(getComputedStyle(l).fontSize)*w/s).toFixed(1)+'px','important')}addEventListener('resize',f);addEventListener('load',f);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(f);f()})();</script>
+<style>/* 결과 별점 */
+.oStars{display:flex;justify-content:center;gap:6px;margin:2px 0 8px}
+.oStars i{position:relative;width:40px;height:40px;display:block}
+.oStars i svg{position:absolute;inset:0;width:100%;height:100%}
+.oStars i .f{transform:scale(0);opacity:0}
+.oStars i.on .f{animation:starPop .45s cubic-bezier(.2,1.6,.4,1) forwards}
+.oStars i:nth-child(2){transform:translateY(-6px)}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+.oStarsMsg{margin:-4px 0 6px;font:14px Jua,sans-serif;color:#2f9e5b;text-align:center}
+</style>
+<script>/* 결과 별점: 이 기기에 게임별 최고 별점을 저장하고, 아케이드에서 다음 게임 잠금을 풀어요 */
+window.arcStars=function(id,n){n=Math.max(0,Math.min(3,n|0));
+ const K='arcade-stars-'+id;let best=0;try{best=+localStorage.getItem(K)||0}catch(_){}
+ if(n>best)try{localStorage.setItem(K,String(n))}catch(_){}
+ const NEXT={monkey:'저금통 털기',pig:'대야 썰매',sled:'붕어빵 한 봉지',bung:'뭐든지 낚시왕',fish:'똥순이를 찾아라!'};
+ const t=document.getElementById('oT');if(!t)return;
+ let row=document.getElementById('oStars');if(!row){row=document.createElement('div');row.id='oStars';row.className='oStars';t.after(row)}
+ const P='M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z';
+ row.innerHTML=[0,1,2].map(()=>`<i><svg viewBox="0 0 24 24"><path d="${P}" fill="#e6dcc8" stroke="#c9b893" stroke-width="1.2" stroke-linejoin="round"/></svg><svg class="f" viewBox="0 0 24 24"><path d="${P}" fill="#ffcc2e" stroke="#e09a00" stroke-width="1.2" stroke-linejoin="round"/></svg></i>`).join('');
+ const st=[...row.children];st.forEach((s,i)=>{if(i<n)setTimeout(()=>s.classList.add('on'),250+i*220)});
+ let m=document.getElementById('oStarsMsg');if(m)m.remove();
+ if(n>=1&&best<1&&NEXT[id]){m=document.createElement('p');m.id='oStarsMsg';m.className='oStarsMsg';m.textContent='🔓 「'+NEXT[id]+'」 게임이 열렸어요!';row.after(m)}
+};
+</script>
 </body>
 </html>

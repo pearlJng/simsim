@@ -97,6 +97,8 @@ a{color:inherit;text-decoration:none}
 .app .lk{position:absolute;inset:0;margin:auto;z-index:3;width:34px;height:34px;border-radius:50%;background:#3b4a5ccc;display:grid;place-items:center;box-shadow:0 2px 0 #00000033}
 .app .lk svg{width:18px;height:18px}
 .app.locked .ic img{opacity:.55}
+.app .st{display:flex;gap:1px;margin-top:-4px;height:13px}
+.app .st svg{width:13px;height:13px}
 .pin{position:absolute;z-index:46;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:18px 18px 14px;border-radius:26px;background:#fff;box-shadow:0 16px 40px -12px #1f3d5c66;transform:translateY(130%);transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
 .pin.on{transform:none}
 .pinDim{position:absolute;inset:0;z-index:45;background:#1f3d5c55;opacity:0;transition:opacity .3s}
@@ -191,6 +193,13 @@ function launch(tile,g){try{localStorage.setItem('arcade-recent',g.id)}catch(_){
 let RECENT='';try{RECENT=localStorage.getItem('arcade-recent')||''}catch(_){}
 // 잠긴 게임: 비밀번호를 맞히면 이 기기에서는 계속 열려 있어요
 const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
+// 별점 잠금: 앞 게임에서 별 1개 이상을 받아야 다음 게임이 열려요
+const ORDER=['monkey','pig','sled','bung','fish','ddong'],TITLE={monkey:'몽키 쌓기',pig:'저금통 털기',sled:'대야 썰매',bung:'붕어빵 한 봉지',fish:'뭐든지 낚시왕',ddong:'똥순이를 찾아라!'};
+const VET=(()=>{try{let v=localStorage.getItem('arcade-vet');if(v===null){   // 처음 들렀을 때 한 번만 판단: 예전에 해본 사람이면 기존 5개 게임은 그대로 열어둬요
+  const old=['monkeytower-best','piggy-best','sled-best','bung-best','fish-best','arcade-recent','monkeytower-nick','piggy-nick','sled-nick','bung-nick','fish-nick'].some(k=>localStorage.getItem(k)!==null);v=old?'1':'0';localStorage.setItem('arcade-vet',v)}return v==='1'}catch(_){return false}})();
+function stars(id){try{return +localStorage.getItem('arcade-stars-'+id)||0}catch(_){return 0}}
+function starOpen(g){const i=ORDER.indexOf(g.id);if(i<=0)return true;if(VET&&i<=4)return true;return stars(ORDER[i-1])>=1}
+function starRow(n){const P='M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z';return [0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path d="${P}" fill="${i<n?'#ffcc2e':'#ffffff99'}" stroke="${i<n?'#e09a00':'#b7c6d6'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`).join('')}
 function unlocked(g){try{return localStorage.getItem('arcade-unlock-'+g.id)==='1'}catch(_){return false}}
 function askPin(g,tile){const box=$('pin'),dim=$('pinDim'),inp=$('pinIn'),dots=[...box.querySelectorAll('.dots i')],msg=$('pinMsg');
  $('pinIc').src=g.icon;$('pinT').textContent=g.title+' (잠김)';msg.textContent='비밀번호 4자리를 입력해 주세요';msg.classList.remove('err');inp.value='';
@@ -205,8 +214,10 @@ for(const g of GAMES){
   const a=document.createElement(g.soon?'div':'a');a.className='app'+(g.soon?' soon':'');
   if(g.soon){a.innerHTML=`<div class="ic">${PLUS}</div><div class="nm"></div>`;a.onclick=()=>toast('새 게임 만드는 중이에요!')}
   else{a.href=g.url;a.setAttribute('aria-label',g.title+' 열기');a.innerHTML=`${g.id===RECENT?'<span class="rc">최근</span>':''}${g.isNew?'<span class="nw">NEW</span>':''}<div class="ic"><img alt="" src="${g.icon}"></div><div class="nm"></div>`;
-    if(g.lock&&!unlocked(g)){a.classList.add('locked');const nw=a.querySelector('.nw');if(nw)nw.hidden=true;a.querySelector('.ic').insertAdjacentHTML('beforeend','<span class="lk">'+LOCK+'</span>')}
-    a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();if(g.lock&&!unlocked(g)){askPin(g,a);return}launch(a.querySelector('.ic'),g)})}
+    const so=starOpen(g);if(!so){a.classList.add('locked','slock');const nw=a.querySelector('.nw');if(nw)nw.hidden=true;a.querySelector('.ic').insertAdjacentHTML('beforeend','<span class="lk">'+LOCK+'</span>')}
+    else{const n=stars(g.id);a.insertAdjacentHTML('beforeend','<div class="st">'+starRow(n)+'</div>')}
+    if(so&&g.lock&&!unlocked(g)){a.classList.add('locked');const nw=a.querySelector('.nw');if(nw)nw.hidden=true;a.querySelector('.ic').insertAdjacentHTML('beforeend','<span class="lk">'+LOCK+'</span>')}
+    a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();if(!starOpen(g)){const p=ORDER[ORDER.indexOf(g.id)-1];toast('「'+TITLE[p]+'」에서 별 1개를 받으면 열려요');return}if(g.lock&&!unlocked(g)){askPin(g,a);return}launch(a.querySelector('.ic'),g)})}
   a.querySelector('.nm').textContent=g.title;$('grid').append(a)}
 
 // 홈 화면에 추가 안내: 폰에서, 앱으로 열리지 않았을 때, 한 번 (다음에 → 7일 뒤 다시)
