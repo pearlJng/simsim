@@ -672,7 +672,7 @@ const GAME={
   rub(g,dx){if(Math.abs(dx)<.5)return;g.wig=clamp(g.wig+dx*.02,-1,1);g.acc+=Math.abs(dx);if(Math.abs(dx)>2)g.moveT=.12;
    if(g.mom==='look')return;while(g.acc>=120){g.acc-=120;g.c++;sfx.coin();fx({k:'coin',x:195+rnd(-60,60),y:470,vx:rnd(-120,120),life:.7});if(g.c>=g.need){finish(1,'탈탈 털었다!');break}}},
   draw(g){fullBg('bg_room');
-   const mk=g.mom==='look'?'mom_look':'mom_back',mh=sprH(mk,200);spr(mk,195,438,200,{rot:g.mom==='warn'?Math.sin(S.pt*40)*.03:0});if(g.mom==='warn')txt('!',265,438-mh+10,46,'#ff5a4a','#fff',8);
+   const mk=g.mom==='look'?'mom_look':'mom_back',mh=sprH(mk,180);spr(mk,272,372,180,{rot:g.mom==='warn'?Math.sin(S.pt*40)*.03:0});if(g.mom==='warn')txt('!',205,372-mh+20,46,'#ff5a4a','#fff',8);
    spr(g.done&&!g.win?'pig':g.c>0?'pig_dizzy':'pig',195+g.wig*18,640,230,{rot:g.wig*.25});
    for(let i=0;i<g.need;i++){const on=i<g.c;cx.globalAlpha=on?1:.3;spr('coin',195+(i-(g.need-1)/2)*34,690,28,{ay:.5});cx.globalAlpha=1}}},
 
