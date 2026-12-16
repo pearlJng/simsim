@@ -497,7 +497,7 @@ addEventListener('DOMContentLoaded',()=>{
       <img class="hero" id="hImg" alt="무대에 모인 심심 아케이드 친구들">
       <div class="pill bestpill"><i><svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 4.2l2.3 4.7 5.2.7-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.7z" fill="#fff"/></svg></i><span>최고 <b id="homeBest">0</b>판</span></div>
       <button class="btn" id="bStart">무대 오르기</button>
-      <p class="tip">지시가 뜨면 <em>바로!</em> 바나나는 4개</p>
+      <p class="tip">지시가 뜨면 <em>바로!</em> 바나나는 3개</p>
     </div></div>
     <div class="ov dim" id="ovOver" hidden><div class="pop">
       <img id="oKid" class="okid" alt="">
@@ -576,11 +576,11 @@ const TEST=new URLSearchParams(location.search).get('g');   // 테스트용: ?g=
 const KINDS=['stack','shake','flip','catch','dodge','fish','sit'];
 const CMD={stack:'쌓아!',shake:'털어!',flip:'뒤집어!',catch:'잡아!',dodge:'피해!',fish:'낚아!',sit:'앉아!',mom:'엄마 등장!',gma:'할머니 등장!'};
 const HINT={stack:'톡! 눌러서 탑 위에 떨어뜨려요',shake:'좌우로 문질러 흔들어요 · 엄마가 보면 멈춰!',flip:'바늘이 초록 칸에 오면 톡!',catch:'똥순이만 톡톡! 똥개는 안 돼요',dodge:'좌우로 끌어서 피해요',fish:'찌가 쏙 들어가면 톡!',sit:'「지금!」에 톡! 가짜 신호와 할머니는 참기',mom:'잔소리 말풍선을 톡톡 터뜨려요!',gma:'좌우로 끌어서 밥그릇을 받아요!'};
-const LIVES=4,CMD_T=1.05,RES_T=.85;
+const LIVES=3,CMD_T=1.05,RES_T=.85;
 let G=null,ptr=null;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function spd(){return Math.max(.55,1-.07*Math.floor(S.stage/5))}   // 5판마다 빨라져요
-function lv(){return Math.floor(S.stage/5)}
+function spd(){return Math.max(.5,.88-.08*Math.floor(S.stage/4))}   // 처음부터 빠르고, 4판마다 더 빨라져요
+function lv(){return Math.floor(S.stage/4)+1}
 function newGame(){S={stage:0,cleared:0,lives:LIVES,boss:0,streak:0,bestStreak:0,phase:'cmd',pt:0,bag:[],prev:'',fx:[],shake:0,flash:0};nextRound()}
 function nextRound(){S.stage++;let k;
  if(TEST)k=TEST;
@@ -675,10 +675,10 @@ const GAME={
    for(let i=0;i<g.need;i++){cx.globalAlpha=i<g.c?1:.35;spr('s_dizzy',195+(i-(g.need-1)/2)*44,770,38,{ay:.5});cx.globalAlpha=1}}},
 
  /* 피해!: 좌우로 끌어서 나무·눈사람을 피해요 */
- dodge:{init(g){g.T=4.2;g.x=195;g.tx=195;g.obs=[];g.next=.2;g.v=380+lv()*30;g.hit=0},
+ dodge:{init(g){g.T=4.2;g.x=195;g.tx=195;g.obs=[];g.next=.35;g.v=380+lv()*30;g.hit=0},
   pre:1,move(g,p){g.tx=clamp(p.x,55,335)},
-  step(g,dt){g.x+=(g.tx-g.x)*Math.min(1,dt*14);g.next-=dt;if(g.next<=0&&!g.done){const L=[75,195,315],first=!g.obs.length;let ln=first?L.reduce((m,x)=>Math.abs(x-g.x)<Math.abs(m-g.x)?x:m):pick(L.filter(x=>x!==g.lastL));g.lastL=ln;g.obs.push({x:ln+rnd(-12,12),y:-40,k:Math.random()<.6?'tree':'snowman'});g.next=rnd(.5,.65)*spd()}
-   for(const o of g.obs){o.y+=g.v/spd()*dt;if(!g.done&&Math.abs(o.x-g.x)<46&&Math.abs(o.y-700)<40){g.hit=1;sfx.bonk();finish(0,'꽈당!')}}g.obs=g.obs.filter(o=>o.y<H+80)},
+  step(g,dt){g.x+=(g.tx-g.x)*Math.min(1,dt*24);g.next-=dt;if(g.next<=0&&!g.done){const L=[75,195,315],first=!g.obs.length;let ln=first?L.reduce((m,x)=>Math.abs(x-g.x)<Math.abs(m-g.x)?x:m):pick(L.filter(x=>x!==g.lastL));g.lastL=ln;g.obs.push({x:ln+rnd(-12,12),y:-40,k:Math.random()<.6?'tree':'snowman'});g.next=rnd(.6,.75)*Math.sqrt(spd())}
+   for(const o of g.obs){o.y+=g.v/Math.sqrt(spd())*dt;if(!g.done&&Math.abs(o.x-g.x)<40&&Math.abs(o.y-700)<36){g.hit=1;sfx.bonk();finish(0,'꽈당!')}}g.obs=g.obs.filter(o=>o.y<H+80)},
   timeout(){finish(1,'무사 통과!')},
   draw(g){grad('#eaf4ff','#ffffff');cx.strokeStyle='rgba(150,180,220,.35)';cx.lineWidth=3;for(let i=0;i<8;i++){const y=((i*120+(S.phase==='play'&&!g.done?g.t*500:0))%(H+120))-60;cx.beginPath();cx.moveTo(40,y);cx.lineTo(30,y+40);cx.moveTo(350,y+60);cx.lineTo(360,y+100);cx.stroke()}
    for(const o of g.obs)spr(o.k,o.x,o.y+40,o.k==='tree'?96:84);
@@ -759,7 +759,7 @@ function draw(){cx.setTransform(2,0,0,2,0,0);cx.clearRect(0,0,WD,HD);
   txt(boss?'BOSS':S.stage+'판',195,300,28,boss?'#ffd23d':'#fff','#6b3e08',6);
   cx.save();cx.translate(195,380);const sc=k<1?.3+k*.85:1+Math.sin(S.pt*14)*.03;cx.scale(sc,sc);txt(CMD[G.k],0,0,boss?62:84,boss?'#ff6b6b':'#ffd23d','#6b3e08',14);cx.restore();
   txt(HINT[G.k],195,470,17,'#fff','#6b3e08',5);
-  if(S.stage>1&&S.stage%5===1&&!boss)txt('속도 UP!',195,530,26,'#7ee0ff','#123a6b',6)}
+  if(S.stage>1&&S.stage%4===1&&!boss)txt('속도 UP!',195,530,26,'#7ee0ff','#123a6b',6)}
  else{ // 지시어 작게 + 시간 막대
   txt(CMD[G.k],195,118,30,boss?'#ff6b6b':'#ffd23d','#6b3e08',7);
   if(G.T&&S.phase==='play'){const k=Math.max(0,1-G.t/G.T);cx.fillStyle='rgba(255,255,255,.85)';rr(95,144,200,12,6);cx.fill();cx.fillStyle=k<.3?'#ff6b6b':'#ffc83d';rr(95,144,200*k,12,6);cx.fill()}}
@@ -888,7 +888,7 @@ const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="#6b3e08" stroke-widt
 function setSound(on){muted=!on;try{localStorage.setItem('allstar-sound',on?'1':'0')}catch(e){}if(master)master.gain.value=on?.5:0;$('bSnd').innerHTML=on?ICON_ON:ICON_OFF;$('bSnd').setAttribute('aria-pressed',String(!on))}
 $('bSnd').onclick=e=>{e.stopPropagation();audio();setSound(muted);if(muted)musicStop();else musicStart(st==='home'?'home':'play')};setSound(!muted);
 /* 시작 팝업 그림: 숨어있다 → 톡! → 똥개 NO → 콤보 */
-{const D=$('steps');const steps=[[IMG.m_grab,'지시 확인'],[IMG.s_pop,'바로 톡!'],[IMG.m_banana,'바나나 4'],[IMG.mom_atk,'보스전']];
+{const D=$('steps');const steps=[[IMG.m_grab,'지시 확인'],[IMG.s_pop,'바로 톡!'],[IMG.m_banana,'바나나 3'],[IMG.mom_atk,'보스전']];
  D.innerHTML=steps.map((s,i)=>`<div class="st s${i+1}"><div class="pic"><img alt="" src="${s[0]}"></div><span><b>${i+1}</b>${s[1]}</span></div>`).join('');let k=0;
  setInterval(()=>{if($('ovNick').hidden)return;[...D.children].forEach((e,i)=>{e.classList.remove('on');if(i===k){void e.offsetWidth;e.classList.add('on')}});k=(k+1)%4},1000)}
 {const EV=['pointerdown','touchend','click'];const first=()=>{audio();if(!ac)return;const go=()=>{if(!music&&st==='home')musicStart('home');EV.forEach(n=>removeEventListener(n,first,true))};if(ac.state==='running')go();else ac.resume().then(()=>{if(ac.state==='running')go()}).catch(()=>{})};EV.forEach(n=>addEventListener(n,first,true))}
