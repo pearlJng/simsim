@@ -650,13 +650,13 @@ const tintC={};function tinted(k,col){const key=k+col;if(tintC[key])return tintC
 /* ---------- 미니 게임 7종 + 보스 2종 ---------- */
 const GAME={
  /* 쌓아!: 흔들리는 원숭이를 톡 눌러 탑 위에 떨어뜨려요 */
- stack:{init(g){g.T=4.2;g.n=2+Math.min(4,Math.floor(S.stage/8));g.top=682-g.n*58;g.x=195;g.drop=0;g.y=232;g.vy=0;g.tol=Math.max(34,52-lv()*3);g.ph=Math.random()*6},
+ stack:{init(g){g.T=4.2;g.n=2+Math.min(4,Math.floor(S.stage/8));g.top=708-g.n*58;g.x=195;g.drop=0;g.y=232;g.vy=0;g.tol=Math.max(34,52-lv()*3);g.ph=Math.random()*6},
   step(g,dt){if(!g.drop){g.x=195+128*Math.sin(g.ph+g.t*2.3/spd())}else if(!g.land){g.vy+=2600*dt;g.y+=g.vy*dt;
     if(g.y>=g.top-4&&g.y-g.vy*dt<g.top-4){if(Math.abs(g.x-195)<=g.tol){g.land=1;g.y=g.top;g.n++;sfx.bonk();finish(1,'착지 성공!')}}
     if(g.y>790&&!g.land){g.y=790;g.land=2;sfx.whoosh();finish(0,'떨어졌어요!')}}},
   tap(g){if(g.drop)return;g.drop=1;g.vy=0;sfx.whoosh()},
   draw(g){fullBg('bg_stack');spr('stump',195,815,190);
-   const base=g.land===1?g.n-1:g.n;for(let i=0;i<base;i++)spr('m_huddle',195+(i%2?4:-4),684-i*58,104);
+   const base=g.land===1?g.n-1:g.n;for(let i=0;i<base;i++)spr('m_huddle',195+(i%2?4:-4),710-i*58,104);
    if(!g.drop){cx.strokeStyle='#6b3e08';cx.lineWidth=3;cx.beginPath();cx.moveTo(195,-OY);cx.lineTo(g.x,g.y-80);cx.stroke();spr('m_grab',g.x,g.y+30,112,{rot:Math.sin(g.t*4)*.08})}
    else if(g.land===1)spr(g.done&&S.pt>.15?'m_cheer':'m_huddle',195,g.top+2,104);
    else if(g.land===2)spr('m_dizzy',g.x<195?g.x-30:g.x+30,800,120);
@@ -672,9 +672,9 @@ const GAME={
   rub(g,dx){if(Math.abs(dx)<.5)return;g.wig=clamp(g.wig+dx*.02,-1,1);g.acc+=Math.abs(dx);if(Math.abs(dx)>2)g.moveT=.12;
    if(g.mom==='look')return;while(g.acc>=120){g.acc-=120;g.c++;sfx.coin();fx({k:'coin',x:195+rnd(-60,60),y:470,vx:rnd(-120,120),life:.7});if(g.c>=g.need){finish(1,'탈탈 털었다!');break}}},
   draw(g){fullBg('bg_room');
-   const mk=g.mom==='back'?'mom_back':'mom_look';spr(mk,300,330,170);if(g.mom==='warn')txt('!',350,170,44,'#ff5a4a','#fff',8);
+   const mk=g.mom==='back'?'mom_back':'mom_look';const mx=W+OX-100,mb=H+OY+2,mh=sprH(mk,210);spr(mk,mx,mb,210);if(g.mom==='warn')txt('!',mx+40,mb-mh-14,46,'#ff5a4a','#fff',8);
    spr(g.done&&!g.win?'pig':g.c>0?'pig_dizzy':'pig',195+g.wig*18,640,230,{rot:g.wig*.25});
-   for(let i=0;i<g.need;i++){const on=i<g.c;cx.globalAlpha=on?1:.3;spr('coin',195+(i-(g.need-1)/2)*36,712,30,{ay:.5});cx.globalAlpha=1}}},
+   for(let i=0;i<g.need;i++){const on=i<g.c;cx.globalAlpha=on?1:.3;spr('coin',125+(i-(g.need-1)/2)*32,676,28,{ay:.5});cx.globalAlpha=1}}},
 
  /* 뒤집어!: 바늘이 초록 칸에 왔을 때 톡 */
  flip:{init(g){g.zw=Math.max(34,62-lv()*5);g.z=rnd(.42,.82);g.n=0;g.dur=1.7*spd()+.25;g.T=g.dur+.05;g.res=0},
