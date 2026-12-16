@@ -465,7 +465,7 @@ addEventListener('DOMContentLoaded',()=>{
 #hT .ban.off{opacity:.25;filter:grayscale(1)}
 #pT>i{display:none}
 .hero{height:auto!important;width:min(250px,64vw)!important;border-radius:22px;box-shadow:0 6px 0 #00000026,0 0 0 4px #fff}
-#ovStart.home{background:linear-gradient(180deg,#0000 0%,#0000 62%,#5a0a12aa 74%,#5a0a12 100%)!important;align-content:stretch!important;padding:calc(82px + env(safe-area-inset-top)) 24px calc(96px + env(safe-area-inset-bottom))!important}
+#ovStart.home{background:none!important;align-content:stretch!important;padding:calc(82px + env(safe-area-inset-top)) 24px calc(96px + env(safe-area-inset-bottom))!important}
 #ovStart>div{height:100%;display:flex!important;flex-direction:column;align-items:center}
 #ovStart .hero{display:none!important}
 #ovStart .bestpill{margin-top:auto}
@@ -747,7 +747,10 @@ const GAME={
 
 /* 공통 장면: 지시어, 시간 막대, 결과 */
 function draw(){cx.setTransform(2,0,0,2,0,0);cx.clearRect(0,0,WD,HD);
- if(!S||st==='home'){const g=im.cover;cx.fillStyle='#7a1119';cx.fillRect(0,0,WD,HD);if(g&&g.naturalWidth){const w=WD,h=w*g.naturalHeight/g.naturalWidth;cx.drawImage(g,0,0,w,h);const gr=cx.createLinearGradient(0,h-90,0,h+10);gr.addColorStop(0,'#7a111900');gr.addColorStop(1,'#7a1119');cx.fillStyle=gr;cx.fillRect(0,h-90,WD,100)}return}
+ if(!S||st==='home'){const g=im.cover;const bot=cx.createLinearGradient(0,0,0,HD);bot.addColorStop(0,'#b02622');bot.addColorStop(.75,'#7a1119');bot.addColorStop(1,'#4e0910');cx.fillStyle=bot;cx.fillRect(0,0,WD,HD);
+  if(g&&g.naturalWidth){const w=WD,h=w*g.naturalHeight/g.naturalWidth;cx.drawImage(g,0,0,w,h);
+   const gr=cx.createLinearGradient(0,h-120,0,h+2);gr.addColorStop(0,'rgba(176,38,34,0)');gr.addColorStop(.6,'rgba(170,36,32,.4)');gr.addColorStop(1,'rgba(160,32,30,1)');cx.fillStyle=gr;cx.fillRect(0,h-120,WD,122);
+   const g2=cx.createLinearGradient(0,h,0,HD);g2.addColorStop(0,'#a0201e');g2.addColorStop(1,'#5a0a12');cx.fillStyle=g2;cx.fillRect(0,h,WD,HD-h)}return}
  cx.save();cx.translate(OX,OY);if(S.shake){cx.translate(Math.sin(performance.now()/25)*8*S.shake,0)}
  GAME[G.k].draw(G);
  for(const f of S.fx){const k=f.t/f.life;if(f.k==='coin'){spr('coin',f.x+f.vx*f.t,f.y-220*f.t+300*f.t*f.t,34,{ay:.5,a:1-k})}else if(f.k==='txt'){txt(f.s,f.x,f.y-30*k,30,'#fff','#e0567a',6)}else if(f.k==='steam'){cx.globalAlpha=(1-k)*.6;cx.fillStyle='#fff';cx.beginPath();cx.arc(f.x,f.y-50*k,8+10*k,0,7);cx.fill();cx.globalAlpha=1}}
