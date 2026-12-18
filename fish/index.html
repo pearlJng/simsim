@@ -962,7 +962,7 @@ window.arcStars=function(id,n){n=Math.max(0,Math.min(3,n|0));
  let m=document.getElementById('oStarsMsg');if(m)m.remove();
  if(n>=1&&best<1&&NEXT[id]){m=document.createElement('p');m.id='oStarsMsg';m.className='oStarsMsg';m.textContent='🔓 「'+NEXT[id]+'」 게임이 열렸어요!';row.after(m)}
 };
-;(function(){const ID='fish';const R={monkey:{t:[100,200,280],u:'cm',w:'몽키 탑 높이'},pig:{t:[1000,10000,30000],u:'원',w:'털어 온 용돈',x:'히든 스테이지를 깨면 바로 별 3개!'},sled:{t:[400,1000,2000],u:'점',w:'썰매 점수'},bung:{t:[12000,30000,60000],u:'원',w:'번 돈'},ddong:{t:[3000,7000,12000],u:'점',w:'추격 점수',x:'히든 클리어하면 바로 별 3개!'},fish:{t:[8000,20000,40000],u:'점',w:'낚시 점수'}}[ID];if(!R)return;
+;(function(){const ID='fish';const R={monkey:{t:[100,200,240],u:'cm',w:'몽키 탑 높이'},pig:{t:[1000,10000,30000],u:'원',w:'털어 온 용돈',x:'히든 스테이지를 깨면 바로 별 3개!'},sled:{t:[400,1000,1500],u:'점',w:'썰매 점수'},bung:{t:[12000,30000,45000],u:'원',w:'번 돈'},ddong:{t:[3000,7000,12000],u:'점',w:'추격 점수',x:'히든 클리어하면 바로 별 3개!'},fish:{t:[8000,20000,40000],u:'점',w:'낚시 점수'}}[ID];if(!R)return;
 const f=v=>(R.u!=='cm'&&v>=10000?(v/10000)+'만':v.toLocaleString())+R.u;
 const P='M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z';
 const st=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P}" fill="#ffcc2e" stroke="#e09a00" stroke-width="1.4" stroke-linejoin="round"/></svg>`;

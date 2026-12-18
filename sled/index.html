@@ -683,7 +683,7 @@ async function gameOver(){
   const s=score;sfx('win');
   $('oW').textContent=s.toLocaleString();$('ovOver').hidden=false;$('ovOver').scrollTop=0;
   $('oKid').src=typeof sprite==='function'?sprite(s>=400?'g_hug':'g_potato'):'sprites/'+(s>=400?'g_hug':'g_potato')+'.png';
-  $('oT').textContent=s>=2000?'우리 썰매왕 왔구나~!':s>=1000?'아이고 내 새끼~':s>=400?'잘 내려왔네~':s>=150?'다친 데는 없고?':'아이고 꽈당했네~';arcStars('sled',s>=2000?3:s>=1000?2:s>=400?1:0);
+  $('oT').textContent=s>=2000?'우리 썰매왕 왔구나~!':s>=1000?'아이고 내 새끼~':s>=400?'잘 내려왔네~':s>=150?'다친 데는 없고?':'아이고 꽈당했네~';arcStars('sled',s>=1500?3:s>=1000?2:s>=400?1:0);
   $('oSub').textContent=s>=400?'할머니가 꼭 안아줬어요':'할머니가 군고구마 들고 마중 나왔어요';
   $('loot').innerHTML=`<div><span class="ic">${IC.flag}</span><b>${Math.floor(dist).toLocaleString()}m</b>거리</div><div><img src="${typeof sprite==='function'?sprite('tang'):'sprites/tang.png'}" alt=""><b>+${(tangs*TANG).toLocaleString()}</b>귤 ${tangs}개</div><div><span class="ic">${IC.combo}</span><b>+${comboPts.toLocaleString()}</b>콤보 (최고 ${best})</div>`;
   const isNew=s>mine;if(isNew){mine=s;saveLocal()}
@@ -825,7 +825,7 @@ window.arcStars=function(id,n){n=Math.max(0,Math.min(3,n|0));
  let m=document.getElementById('oStarsMsg');if(m)m.remove();
  if(n>=1&&best<1&&NEXT[id]){m=document.createElement('p');m.id='oStarsMsg';m.className='oStarsMsg';m.textContent='🔓 「'+NEXT[id]+'」 게임이 열렸어요!';row.after(m)}
 };
-;(function(){const ID='sled';const R={monkey:{t:[100,200,280],u:'cm',w:'몽키 탑 높이'},pig:{t:[1000,10000,30000],u:'원',w:'털어 온 용돈',x:'히든 스테이지를 깨면 바로 별 3개!'},sled:{t:[400,1000,2000],u:'점',w:'썰매 점수'},bung:{t:[12000,30000,60000],u:'원',w:'번 돈'},ddong:{t:[3000,7000,12000],u:'점',w:'추격 점수',x:'히든 클리어하면 바로 별 3개!'},fish:{t:[8000,20000,40000],u:'점',w:'낚시 점수'}}[ID];if(!R)return;
+;(function(){const ID='sled';const R={monkey:{t:[100,200,240],u:'cm',w:'몽키 탑 높이'},pig:{t:[1000,10000,30000],u:'원',w:'털어 온 용돈',x:'히든 스테이지를 깨면 바로 별 3개!'},sled:{t:[400,1000,1500],u:'점',w:'썰매 점수'},bung:{t:[12000,30000,45000],u:'원',w:'번 돈'},ddong:{t:[3000,7000,12000],u:'점',w:'추격 점수',x:'히든 클리어하면 바로 별 3개!'},fish:{t:[8000,20000,40000],u:'점',w:'낚시 점수'}}[ID];if(!R)return;
 const f=v=>(R.u!=='cm'&&v>=10000?(v/10000)+'만':v.toLocaleString())+R.u;
 const P='M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z';
 const st=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P}" fill="#ffcc2e" stroke="#e09a00" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
