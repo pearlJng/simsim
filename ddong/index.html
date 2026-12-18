@@ -616,7 +616,7 @@ function popBox(q){const s=SPOTS[q.si],g=im[q.kind];const r=g&&g.naturalWidth?g.
  const y1=line+3-c,y0=line+4,y=y0+(y1-y0)*q.e;
  return{x,y,w,h,clip:s.roof?null:line,roof:s.roof?s:null}}
 function hitAt(x,y){
- for(let i=S.pops.length-1;i>=0;i--){const q=S.pops[i];if(q.st==='hit'||q.e<.35)continue;const b=popBox(q),cy=b.roof?roofY(b.roof,x):b.clip?Math.min(b.y+b.h,b.clip):b.y+b.h;
+ for(let i=S.pops.length-1;i>=0;i--){const q=S.pops[i];if(q.st==='hit'||q.hit||q.e<.35)continue;const b=popBox(q),cy=b.roof?roofY(b.roof,x):b.clip?Math.min(b.y+b.h,b.clip):b.y+b.h;
   if(x>Math.max(b.x-14,b.clipX||-1e9)&&x<Math.min(b.x+b.w+14,b.clipX2||1e9)&&y>b.y-14&&y<cy+10)return q}return null}
 // 손이 닿는 자리에서 눈이 우수수
 function handDrops(q,n){const s=SPOTS[q.si],b=popBox(q);let pts;
@@ -628,7 +628,7 @@ function puff(si,n,str){const s=SPOTS[si],k=Math.max(.3,s.cw/80),top=s.wall?s.cl
 function tapAt(x,y){
  if(st==='intro'){S.intro=Math.min(S.intro,.01);return}
  if(st!=='play')return;const q=hitAt(x,y);if(!q){S.fx.push({t:0,x,y,txt:'휙~',c:'#cfe0ff',s:16});return}
- const b=popBox(q);handDrops(q,6);q.st='hit';q.t=0;
+ const b=popBox(q);handDrops(q,6);q.st='hit';q.hit=1;q.t=0;
  if(q.dog){S.combo=0;const pen=150;S.score=Math.max(0,S.score-pen);S.dogHit++;S.shake=.4;S.flash=.25;sfx.woof();buzz([60,40,60]);
   S.fx.push({t:0,x:b.x+b.w/2,y:b.y,txt:'-'+pen+' 왈왈!',c:'#ff6a6a',s:24})}
  else{q.dizzy=1;S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);S.caught++;const far=SPOTS[q.si].far,pts=Math.round(q.val*(far?2:1)*(S.hidden?3:1)*mult());S.score+=pts;sfx.bonk();buzz(30);
