@@ -471,6 +471,22 @@ const acct=()=>{try{return JSON.parse(localStorage.getItem(AK)||'null')}catch(_)
 const localStars=()=>{const o={};IDS.forEach(id=>{const n=stars(id);if(n)o[id]=n});return o};
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('net');return r.json()};
 // 서버 별을 이 폰에 합쳐요(더 많은 쪽). 늘어난 게 있으면 true
+// 별 말고도 게임별 내 최고 기록, 원숭이 숨은 별, 비밀번호로 연 게임, 낚시 도감도 같이 이어가요
+const BEST={pig:'piggy-best',sled:'sled-best',bung:'bung-best',fish:'fish-best',ddong:'ddong-best',allstar:'allstar-best'};
+const gl=k=>{try{return localStorage.getItem(k)}catch(_){return null}},ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+const localData=()=>{const d={};for(const id in BEST){const v=+gl(BEST[id])||0;if(v>0)d['b_'+id]=v}
+ try{const m=JSON.parse(gl('monkeytower-best')||'null');if(m&&+m.score>0){d.b_monkey=+m.score;d.n_monkey=+m.n||0}}catch(_){}
+ if(gl('arcade-bonus-star')==='1')d.bonus=1;
+ for(const g of GAMES)if(gl('arcade-unlock-'+g.id)==='1')d['u_'+g.id]=1;
+ try{const f=JSON.parse(gl('fish-seen')||'[]');if(Array.isArray(f)&&f.length)d.seen=f}catch(_){}
+ return d};
+const absorbData=d=>{if(!d)return false;let up=false;
+ for(const id in BEST){const v=+d['b_'+id]||0;if(v>(+gl(BEST[id])||0)){ss(BEST[id],String(v));up=true}}
+ try{const m=JSON.parse(gl('monkeytower-best')||'null')||{score:0,n:0};const sc=+d.b_monkey||0,n=+d.n_monkey||0;if(sc>(+m.score||0)||n>(+m.n||0)){ss('monkeytower-best',JSON.stringify({score:Math.max(sc,+m.score||0),n:Math.max(n,+m.n||0)}));up=true}}catch(_){}
+ if(d.bonus&&gl('arcade-bonus-star')!=='1'){ss('arcade-bonus-star','1');up=true}
+ for(const k in d)if(/^u_/.test(k)&&d[k]&&gl('arcade-unlock-'+k.slice(2))!=='1'){ss('arcade-unlock-'+k.slice(2),'1');up=true}
+ if(Array.isArray(d.seen)){let f=[];try{f=JSON.parse(gl('fish-seen')||'[]')}catch(_){}const u=[...new Set([...f,...d.seen])];if(u.length>f.length){ss('fish-seen',JSON.stringify(u));up=true}}
+ return up};
 const absorb=sv=>{let up=false;IDS.forEach(id=>{const n=Math.min(3,+(sv&&sv[id])||0);if(n>stars(id)){try{localStorage.setItem('arcade-stars-'+id,String(n))}catch(_){}up=true}});return up};
 // 로그인 닉네임을 모든 게임의 랭킹 이름으로 맞춰요
 const useNick=n=>{NICKK.forEach(k=>{try{localStorage.setItem(k+'-nick',n);localStorage.setItem(k+'-nick-ok','1')}catch(_){}})};
@@ -495,7 +511,7 @@ function openLogin(){
  sh.innerHTML=`<div class="hd"><div class="ic">${UW}</div><div><h3>로그인</h3><p>어느 폰, 어느 앱에서든 별 기록을 이어가요</p></div></div>
  <div class="fld"><b>닉네임</b><input class="nk" id="lgNk" maxlength="12" autocomplete="off" placeholder="닉네임 (12자)"><p class="hint" id="lgH"></p></div>
  <div class="fld"><b>비밀번호 6자리</b><label class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><input id="lgPw" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="비밀번호 6자리"></label></div>
- <p class="note">처음 쓰는 닉네임이면 새로 만들어져요. 지금 이 폰에 모은 별도 그대로 옮겨 담아요.</p>
+ <p class="note">처음 쓰는 닉네임이면 새로 만들어져요. 지금 이 폰의 별과 최고 기록도 그대로 옮겨 담아요.</p>
  <div class="bt"><button class="later" type="button" id="lgX">닫기</button><button class="go" type="button" id="lgGo">로그인</button></div>`;
  const nk=$('lgNk'),pw=$('lgPw'),hint=$('lgH'),go=$('lgGo'),dots=[...sh.querySelectorAll('.dots i')];let mode='',tm=0,seq=0,busy=false;
  const say=(t,c)=>{hint.textContent=t;hint.className='hint'+(c?' '+c:'')};
@@ -510,20 +526,20 @@ function openLogin(){
   if(p.length<6){say('비밀번호 6자리를 모두 넣어 주세요','err');pw.focus();return}
   if(mode==='new'&&weak(p)){say('너무 쉬운 번호예요. 다른 번호로 정해 주세요','err');pw.value='';pdots();pw.focus();return}
   busy=true;go.disabled=true;say('확인 중…');
-  try{const r=await rpc('arcade_login',{p_nick:v,p_pin:p,p_stars:localStars()});
+  try{const r=await rpc('arcade_login',{p_nick:v,p_pin:p,p_stars:localStars(),p_data:localData()});
    if(!r||!r.ok){const m={pin:'비밀번호가 달라요. 다시 넣어 주세요',lock:'여러 번 틀려서 1분 뒤에 다시 할 수 있어요',weak:'너무 쉬운 번호예요. 다른 번호로 정해 주세요',nick:'닉네임을 다시 확인해 주세요',pin_format:'비밀번호는 숫자 6자리예요'};
     say(m[r&&r.err]||'잠시 후 다시 해 주세요','err');sh.classList.remove('shake');void sh.offsetWidth;sh.classList.add('shake');pw.value='';pdots();return}
    try{localStorage.setItem(AK,JSON.stringify({nick:r.nick,token:r.token}))}catch(_){}
-   useNick(r.nick);absorb(r.stars);const n=IDS.reduce((t,id)=>t+stars(id),0);
+   useNick(r.nick);absorb(r.stars);absorbData(r.data);const n=IDS.reduce((t,id)=>t+stars(id),0);
    hide();paint();toast(r.created?`${r.nick}님, 반가워요! 별 ${n}개를 저장했어요`:`${r.nick}님, 별 ${n}개를 이어왔어요!`);setTimeout(()=>location.reload(),1400)
   }catch(_){say('연결이 잠깐 안 돼요. 잠시 후 다시 해 주세요','err')}finally{busy=false;go.disabled=false}};
  go.onclick=submit;$('lgX').onclick=hide;nk.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();pw.focus()}});
  pw.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
  show();setTimeout(()=>nk.focus(),350)}
 // 로그인돼 있으면 열 때마다 서버와 별을 맞춰요(게임에서 새로 받은 별 올리기 + 다른 폰에서 받은 별 받아오기)
-{const a=acct();if(a){useNick(a.nick);rpc('arcade_sync',{p_nick:a.nick,p_token:a.token,p_stars:localStars()}).then(r=>{
+{const a=acct();if(a){useNick(a.nick);rpc('arcade_sync',{p_nick:a.nick,p_token:a.token,p_stars:localStars(),p_data:localData()}).then(r=>{
  if(r&&r.ok===false&&r.err==='token'){try{localStorage.removeItem(AK)}catch(_){}paint();return}
- if(r&&r.ok&&absorb(r.stars)){let once=false;try{once=sessionStorage.getItem('acct-re')==='1';sessionStorage.setItem('acct-re','1')}catch(_){}if(!once)location.reload()}}).catch(()=>{})}}
+ if(r&&r.ok&&(absorb(r.stars)|absorbData(r.data))){let once=false;try{once=sessionStorage.getItem('acct-re')==='1';sessionStorage.setItem('acct-re','1')}catch(_){}if(!once)location.reload()}}).catch(()=>{})}}
 }
 requestAnimationFrame(()=>{const c=document.querySelector('.lv.here')||document.querySelector('.lv');const sc=$('scroll');sc.scrollTop=Math.max(0,c.offsetTop+map.offsetTop-sc.clientHeight*.55)});
 
