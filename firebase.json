@@ -5,9 +5,10 @@
       "firebase.json",
       ".firebaserc",
       "README.md",
+      "gha-creds-*.json",
       "**/.*",
-      "**/node_modules/**",
-      "gha-creds-*.json"
+      "**/.*/**",
+      "**/node_modules/**"
     ],
     "cleanUrls": false,
     "trailingSlash": true,
