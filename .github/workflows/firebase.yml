@@ -17,5 +17,5 @@ jobs:
           service_account: github-deploy@simsim-arcade.iam.gserviceaccount.com
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: npx -y firebase-tools@latest deploy --only hosting --project simsim-arcade --non-interactive
